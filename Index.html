@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Darts Scoreboard Pro - 501, 301 & Cricket</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        dartBg: '#0b1120',
+                        dartCard: '#131d33',
+                        dartBorder: '#1e293b',
+                        dartGreen: '#10b981',
+                        dartRed: '#ef4444',
+                        dartAmber: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Optimisation tactile pour iPad/iPhone */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        input {
+            user-select: text;
+        }
+        body {
+            background-color: #0b1120;
+            color: #f8fafc;
+            overscroll-behavior-y: none;
+        }
+        .fade-in {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .active-player-glow {
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.28);
+            border-color: #10b981 !important;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            15%, 45%, 75% { transform: translateX(-8px); }
+            30%, 60%, 90% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes flashPop {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+            18% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+            30% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.15); }
+        }
+        .flash-banner-anim {
+            animation: flashPop 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes rowHighlight {
+            0% { background-color: rgba(16, 185, 129, 0.38); }
+            100% { background-color: transparent; }
+        }
+        .cricket-row-flash {
+            animation: rowHighlight 0.75s ease-out;
+        }
+        .dart-btn:active {
+            transform: scale(0.93);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Canvas Confettis -->
+    <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-[60] hidden"></canvas>
+
+    <!-- Bannière Flash centrale -->
+    <div id="flash-overlay" class="hidden fixed inset-0 z-50 pointer-events-none">
+        <div id="flash-banner" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-8 py-5 rounded-3xl border-4 shadow-2xl text-center backdrop-blur-md">
+            <div id="flash-title" class="text-4xl sm:text-6xl font-black tracking-tight"></div>
+            <div id="flash-subtitle" class="text-sm sm:text-base font-bold mt-1 opacity-90"></div>
+        </div>
+    </div>
+
+    <!-- Notifications toast -->
+    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[92%] max-w-md"></div>
+
+    <!-- Header -->
+    <header class="w-full bg-dartCard/85 backdrop-blur-md border-b border-dartBorder px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+        <div class="flex items-center gap-2">
+            <svg class="w-7 h-7 text-dartGreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="12" r="6"/>
+                <circle cx="12" cy="12" r="2" fill="currentColor"/>
+            </svg>
+            <span class="font-extrabold tracking-tight text-lg sm:text-xl">DARTS <span class="text-dartGreen">PRO</span></span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="btn-sound" onclick="toggleSound()" title="Activer/Désactiver les sons" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-dartGreen transition active:scale-95">
+                <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14"/>
+                </svg>
+                <svg id="icon-sound-off" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+                    <line x1="23" y1="9" x2="17" y2="15" stroke-linecap="round"/>
+                    <line x1="17" y1="9" x2="23" y2="15" stroke-linecap="round"/>
+                </svg>
+            </button>
+            <span id="header-mode-badge" class="hidden text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-dartGreen/20 text-dartGreen border border-dartGreen/30"></span>
+            <button id="btn-home" onclick="confirmReturnHome()" class="hidden text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition border border-slate-700">
+                Menu
+            </button>
+        </div>
+    </header>
+
+    <!-- ÉCRAN 1 : ACCUEIL & CONFIGURATION -->
+    <main id="screen-setup" class="flex-1 w-full max-w-2xl mx-auto p-4 sm:p-6 flex flex-col justify-center fade-in">
+        <div class="bg-dartCard border border-dartBorder rounded-3xl p-5 sm:p-8 shadow-2xl">
+            <h1 class="text-2xl sm:text-3xl font-black text-center mb-1">Nouvelle Partie</h1>
+            <p id="setup-subtitle" class="text-slate-400 text-center text-sm mb-6">Mode Solo actif — entraînement &amp; record personnel</p>
+
+            <!-- Choix du mode de jeu -->
+            <div class="mb-5">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Mode de jeu</label>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button id="mode-btn-501" onclick="selectMode('501')" class="dart-btn p-3.5 rounded-2xl border-2 border-dartGreen bg-dartGreen/10 text-left transition">
+                        <div class="text-2xl font-black text-white">501</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">Standard</div>
+                    </button>
+                    <button id="mode-btn-301" onclick="selectMode('301')" class="dart-btn p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-800/50 text-left transition">
+                        <div class="text-2xl font-black text-white">301</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">Rapide</div>
+                    </button>
+                    <button id="mode-btn-cricket" onclick="selectMode('cricket')" class="dart-btn p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-800/50 text-left transition">
+                        <div class="text-2xl font-black text-white">Cricket</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">20-15 &amp; Bull</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sélecteur Solo (actif par défaut) / Multijoueurs -->
+            <div class="mb-5">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Format</label>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="format-btn-solo" onclick="selectFormat('solo')" class="dart-btn p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-500/15 text-left transition">
+                        <div class="text-base font-black text-amber-300">Solo (1 joueur)</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">Par défaut • Record</div>
+                    </button>
+                    <button id="format-btn-multi" onclick="selectFormat('multi')" class="dart-btn p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-800/50 text-left transition">
+                        <div class="text-base font-black text-white">Multijoueurs</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">2 à 4 joueurs</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panneau Solo minimal (affiché uniquement quand Solo est actif) -->
+            <div id="solo-setup-panel" class="mb-6 p-4 rounded-2xl bg-slate-900/70 border border-amber-500/30">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <label for="solo-name-input" class="block text-xs font-bold uppercase tracking-wider text-amber-300">Joueur Solo</label>
+                    <button id="toggle-bot" type="button" onclick="toggleBotOpponent()" class="dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 transition">+ Ordi</button>
+                </div>
+                <input id="solo-name-input" type="text" value="Philippe" oninput="updateSoloName(this.value)"
+                    placeholder="Prénom du joueur"
+                    class="w-full h-12 px-4 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none font-bold text-white transition">
+                <!-- Niveau optionnel de l'ordi (Solo uniquement) -->
+                <div id="bot-level-row" class="hidden mt-3 flex items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2">
+                    <span class="text-xs font-bold text-cyan-300">Niveau Ordi</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="bot-lvl-easy" onclick="setBotLevel('easy')" class="dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Débutant</button>
+                        <button type="button" id="bot-lvl-medium" onclick="setBotLevel('medium')" class="dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Club</button>
+                        <button type="button" id="bot-lvl-hard" onclick="setBotLevel('hard')" class="dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Pro</button>
+                    </div>
+                </div>
+                <div id="solo-record-hint" class="mt-2.5 text-xs text-amber-200/90">Record Solo : aucun pour l'instant</div>
+            </div>
+
+            <!-- Panneau Multijoueurs (révélé uniquement au clic sur Multijoueurs) -->
+            <div id="multi-setup-panel" class="hidden mb-6 p-4 rounded-2xl bg-slate-900/70 border border-slate-800">
+                <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Joueurs actifs</label>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button id="toggle-p3" type="button" onclick="toggleOptionalPlayer(2)" class="dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-dartGreen/20 text-dartGreen border border-dartGreen/40 transition">+ Lucia</button>
+                        <button id="toggle-p4" type="button" onclick="toggleOptionalPlayer(3)" class="dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 transition">+ J4</button>
+                    </div>
+                </div>
+                <div id="players-input-list" class="flex flex-col gap-2.5"></div>
+
+                <!-- Sélecteur du joueur qui commence en premier + Roue de hasard optionnelle -->
+                <div class="mt-4 pt-3.5 border-t border-slate-800">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-dartGreen">Qui commence en premier ?</div>
+                        <button type="button" onclick="openWheelModal()" class="dart-btn text-xs font-bold px-3 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition">
+                            Roue de hasard
+                        </button>
+                    </div>
+                    <div id="starter-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                </div>
+            </div>
+
+            <!-- Options indépendantes (501 / 301) -->
+            <div id="options-x01" class="mb-6 flex flex-col gap-2.5">
+                <!-- Finir sur un double -->
+                <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-sm sm:text-base">Finir sur un double (Double Out)</div>
+                        <div class="text-xs text-slate-400">Obligation de terminer sur un double ou un Bull 50</div>
+                    </div>
+                    <button id="toggle-double-out" onclick="toggleDoubleOut()" class="w-14 h-8 rounded-full bg-dartGreen p-1 transition-colors flex items-center justify-end shrink-0">
+                        <div class="w-6 h-6 rounded-full bg-white shadow-md"></div>
+                    </button>
+                </div>
+                <!-- Suggestions de checkout -->
+                <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-sm sm:text-base">Suggestions de checkout</div>
+                        <div class="text-xs text-slate-400">Affiche la meilleure combinaison dès 170 points ou moins</div>
+                    </div>
+                    <button id="toggle-checkout" onclick="toggleCheckoutSuggestions()" class="w-14 h-8 rounded-full bg-dartGreen p-1 transition-colors flex items-center justify-end shrink-0">
+                        <div class="w-6 h-6 rounded-full bg-white shadow-md"></div>
+                    </button>
+                </div>
+            </div>
+
+            <button id="btn-launch-game" onclick="startGame()" class="dart-btn w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black text-lg tracking-wide shadow-lg shadow-emerald-900/40 transition">
+                LANCER LA PARTIE SOLO
+            </button>
+        </div>
+    </main>
+
+    <!-- ÉCRAN 2 : MODES 501 & 301 -->
+    <main id="screen-x01" class="hidden flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5 flex-col lg:flex-row gap-4 fade-in">
+        <section class="flex-1 flex flex-col gap-3">
+            <div id="players-x01-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+            <!-- Bandeau Suggestion de Finale (Checkout) -->
+            <div id="checkout-banner" class="bg-gradient-to-r from-amber-500/15 via-dartCard to-dartCard border border-amber-500/40 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">Suggestion de checkout</div>
+                    <div id="checkout-suggestion" class="text-lg sm:text-xl font-black text-white mt-0.5">En attente (&le; 170)</div>
+                </div>
+                <span id="checkout-darts-left" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-900/80 text-slate-300 border border-slate-700 shrink-0">3 flèches</span>
+            </div>
+
+            <div class="flex items-center justify-between px-1">
+                <span id="double-out-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700"></span>
+                <button id="btn-toggle-history" onclick="toggleHistory()" class="dart-btn text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                    Afficher l'historique
+                </button>
+            </div>
+
+            <div id="history-x01-card" class="hidden bg-dartCard border border-dartBorder rounded-2xl p-4 flex-1 min-h-[120px] flex flex-col fade-in">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Historique des volées</h3>
+                <div id="history-x01" class="flex flex-col gap-1.5 overflow-y-auto max-h-48 text-sm">
+                    <div class="text-slate-500 text-xs italic">Aucune volée enregistrée.</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="x01-keypad-section" class="w-full lg:w-[400px] bg-dartCard border border-dartBorder rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
+            <div class="flex items-center justify-between px-1">
+                <span id="active-player-x01-label" class="text-sm font-black text-dartGreen"></span>
+                <div class="flex items-center gap-1.5" id="dart-dots-x01">
+                    <span class="text-xs font-bold text-slate-400 mr-1" id="dart-counter-x01">0/3</span>
+                    <span class="w-3 h-3 rounded-full bg-slate-700"></span>
+                    <span class="w-3 h-3 rounded-full bg-slate-700"></span>
+                    <span class="w-3 h-3 rounded-full bg-slate-700"></span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+                <div id="dart-slot-0" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm">-</div>
+                <div id="dart-slot-1" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm">-</div>
+                <div id="dart-slot-2" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm">-</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button id="x01-mult-2" onclick="toggleX01Multiplier(2)" class="dart-btn py-2.5 rounded-xl font-black text-xs sm:text-sm border-2 border-slate-700 bg-slate-800 text-slate-300 transition">DOUBLE ×2</button>
+                <button id="x01-mult-3" onclick="toggleX01Multiplier(3)" class="dart-btn py-2.5 rounded-xl font-black text-xs sm:text-sm border-2 border-slate-700 bg-slate-800 text-slate-300 transition">TRIPLE ×3</button>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2">
+                <button onclick="throwX01Dart(20)" class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">20</button>
+                <button onclick="throwX01Dart(19)" class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">19</button>
+                <button onclick="throwX01Dart(18)" class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">18</button>
+                <button onclick="throwX01Dart(17)" class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">17</button>
+                <button onclick="throwX01Dart(16)" class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">16</button>
+                <button onclick="throwX01Dart(15)" class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">15</button>
+                <button onclick="throwX01Dart(14)" class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">14</button>
+                <button onclick="throwX01Dart(13)" class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">13</button>
+                <button onclick="throwX01Dart(12)" class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">12</button>
+                <button onclick="throwX01Dart(11)" class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">11</button>
+                <button onclick="throwX01Dart(10)" class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">10</button>
+                <button onclick="throwX01Dart(9)"  class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">9</button>
+                <button onclick="throwX01Dart(8)"  class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">8</button>
+                <button onclick="throwX01Dart(7)"  class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">7</button>
+                <button onclick="throwX01Dart(6)"  class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">6</button>
+                <button onclick="throwX01Dart(5)"  class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">5</button>
+                <button onclick="throwX01Dart(4)"  class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">4</button>
+                <button onclick="throwX01Dart(3)"  class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">3</button>
+                <button onclick="throwX01Dart(2)"  class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">2</button>
+                <button onclick="throwX01Dart(1)"  class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">1</button>
+                <button onclick="throwX01Dart(25)" id="btn-x01-25" class="dart-btn col-span-2 h-14 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-black text-base transition flex items-center justify-center gap-2">
+                    <span class="svg-icon-25"></span>
+                    <span>25</span>
+                </button>
+                <button onclick="throwX01Dart(50)" class="dart-btn col-span-2 h-14 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-300 font-black text-base transition flex items-center justify-center gap-2">
+                    <span class="svg-icon-bull"></span>
+                    <span>BULL (50)</span>
+                </button>
+                <button onclick="throwX01Dart(0)" class="dart-btn col-span-4 h-11 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-sm transition">RATÉ (0)</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 mt-1">
+                <button onclick="undoLastAction()" class="dart-btn py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-sm text-slate-200 transition flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+                    Annuler
+                </button>
+                <button onclick="passTurnX01()" class="dart-btn py-3.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-black text-sm transition">
+                    PASSER TOUR →
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ÉCRAN 3 : MODE CRICKET -->
+    <main id="screen-cricket" class="hidden flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5 flex-col lg:flex-row gap-4 fade-in">
+        <section class="flex-1 bg-dartCard border border-dartBorder rounded-3xl overflow-hidden shadow-xl flex flex-col">
+            <div class="overflow-x-auto">
+                <table class="w-full text-center border-collapse">
+                    <thead id="cricket-table-head"></thead>
+                    <tbody id="cricket-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="cricket-keypad-section" class="w-full lg:w-[370px] bg-dartCard border border-dartBorder rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
+            <div class="flex items-center justify-between">
+                <span id="cricket-active-player" class="text-sm font-black text-dartGreen"></span>
+                <div class="flex items-center gap-1.5" id="dart-dots-cricket">
+                    <span class="text-xs font-bold text-slate-400 mr-1" id="dart-counter-cricket">0/3</span>
+                    <span class="w-3 h-3 rounded-full bg-slate-700"></span>
+                    <span class="w-3 h-3 rounded-full bg-slate-700"></span>
+                    <span class="w-3 h-3 rounded-full bg-slate-700"></span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+                <div id="cricket-slot-0" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm">-</div>
+                <div id="cricket-slot-1" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm">-</div>
+                <div id="cricket-slot-2" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm">-</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button id="mult-2" onclick="toggleCricketMultiplier(2)" class="dart-btn py-3 rounded-xl font-black text-sm border-2 border-slate-700 bg-slate-800 text-slate-300 transition">DOUBLE ×2</button>
+                <button id="mult-3" onclick="toggleCricketMultiplier(3)" class="dart-btn py-3 rounded-xl font-black text-sm border-2 border-slate-700 bg-slate-800 text-slate-300 transition">TRIPLE ×3</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 flex-1">
+                <button onclick="hitCricketTarget(20)" class="dart-btn h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-2xl font-black transition">20</button>
+                <button onclick="hitCricketTarget(19)" class="dart-btn h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-2xl font-black transition">19</button>
+                <button onclick="hitCricketTarget(18)" class="dart-btn h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-2xl font-black transition">18</button>
+                <button onclick="hitCricketTarget(17)" class="dart-btn h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-2xl font-black transition">17</button>
+                <button onclick="hitCricketTarget(16)" class="dart-btn h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-2xl font-black transition">16</button>
+                <button onclick="hitCricketTarget(15)" class="dart-btn h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-2xl font-black transition">15</button>
+                <button onclick="hitCricketTarget(25, 1)" class="dart-btn h-16 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/50 text-emerald-300 text-lg font-black transition flex items-center justify-center gap-2">
+                    <span class="svg-icon-25"></span>
+                    <span>25</span>
+                </button>
+                <button onclick="hitCricketTarget(25, 2)" class="dart-btn h-16 rounded-2xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/50 text-red-300 text-lg font-black transition flex items-center justify-center gap-1.5">
+                    <span class="svg-icon-bull"></span>
+                    <span>BULL (50)</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 mt-1">
+                <button onclick="undoLastAction()" class="dart-btn py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-sm text-slate-200 transition flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+                    Annuler
+                </button>
+                <button onclick="hitCricketTarget(0, 1)" class="dart-btn py-3.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-black text-sm transition">
+                    RATÉ (0)
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Victoire -->
+    <div id="modal-victory" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+        <div class="bg-dartCard border-2 border-dartGreen rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl">
+            <div id="victory-kicker" class="text-xs font-bold uppercase tracking-widest text-dartGreen mb-1">Victoire !</div>
+            <h2 id="winner-name" class="text-3xl sm:text-4xl font-black text-white mb-2">Philippe</h2>
+            <p id="winner-stats" class="text-slate-400 text-sm mb-6"></p>
+            <div class="flex flex-col gap-2.5">
+                <button onclick="rematch()" class="dart-btn w-full py-3.5 rounded-2xl bg-dartGreen hover:bg-emerald-400 text-slate-950 font-black text-base transition">REJOUER</button>
+                <button onclick="returnToMenu()" class="dart-btn w-full py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">Changer de mode / joueurs</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Confirmation Retour Menu -->
+    <div id="modal-confirm-menu" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+        <div class="bg-dartCard border border-dartBorder rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
+            <h3 class="text-xl font-black mb-2">Quitter la partie ?</h3>
+            <p class="text-slate-400 text-sm mb-6">La progression actuelle sera perdue.</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeConfirmMenu()" class="dart-btn py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">Annuler</button>
+                <button onclick="returnToMenu()" class="dart-btn py-3 rounded-xl bg-dartRed hover:bg-red-500 font-bold text-sm text-white">Quitter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tirage au sort sur cible de fléchettes (optionnel) -->
+    <div id="modal-wheel" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+        <div class="bg-dartCard border-2 border-amber-400/60 rounded-3xl p-6 max-w-md w-full text-center shadow-2xl">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300 mb-1">Tirage au sort</div>
+            <h3 class="text-xl font-black text-white mb-4">Qui commence ?</h3>
+            <!-- Légende lisible des joueurs actifs autour de la cible -->
+            <div class="relative w-72 h-72 sm:w-80 sm:h-80 mx-auto mb-4 flex items-center justify-center">
+                <!-- Cible de fléchettes SVG (couleurs traditionnelles) -->
+                <svg id="dartboard-wheel-svg" viewBox="0 0 240 240" class="w-full h-full drop-shadow-[0_14px_28px_rgba(0,0,0,0.75)]">
+                    <circle cx="120" cy="120" r="118" fill="#0b0f17" stroke="#d4d4d8" stroke-width="2.5"/>
+                    <g id="dartboard-sectors"></g>
+                    <circle cx="120" cy="120" r="24" fill="#15803d" stroke="#e5e7eb" stroke-width="1.5"/>
+                    <circle cx="120" cy="120" r="10" fill="#dc2626" stroke="#e5e7eb" stroke-width="1.5"/>
+                    <!-- Fléchette qui vient se planter exactement sur le secteur sélectionné -->
+                    <g id="dart-pointer-group" opacity="0" style="transition: opacity 0.18s ease-out;">
+                        <line id="dart-shaft" x1="120" y1="120" x2="180" y2="60" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>
+                        <line id="dart-shaft-core" x1="120" y1="120" x2="180" y2="60" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/>
+                        <polygon id="dart-tip" points="0,0 0,0 0,0" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+                        <polygon id="dart-fin-a" points="0,0 0,0 0,0" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+                        <polygon id="dart-fin-b" points="0,0 0,0 0,0" fill="#ef4444" stroke="#0f172a" stroke-width="1.2"/>
+                        <circle id="dart-impact" cx="120" cy="120" r="5.5" fill="#fde047" stroke="#0f172a" stroke-width="1.4"/>
+                    </g>
+                </svg>
+            </div>
+            <div id="wheel-result" class="text-sm font-black text-dartGreen min-h-[20px] mb-4">Cliquez sur Lancer</div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="btn-spin-wheel" onclick="spinStarterWheel()" class="dart-btn py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm">Lancer</button>
+                <button type="button" onclick="closeWheelModal()" class="dart-btn py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">Valider</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Icônes SVG personnalisées
+        const SVG_DEMI_BULL = `
+            <svg class="w-7 h-7 shrink-0" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="46" fill="#f0423b"/>
+                <circle cx="50" cy="50" r="35" fill="#ffffff"/>
+                <circle cx="50" cy="50" r="24" fill="#f0423b"/>
+                <circle cx="50" cy="50" r="14" fill="#ffffff"/>
+                <circle cx="50" cy="50" r="7.5" fill="#f0423b"/>
+            </svg>
+        `;
+
+        const SVG_BULL_50 = `
+            <svg class="w-8 h-8 shrink-0" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="40" cy="56" rx="28" ry="37" transform="rotate(-12 40 56)" fill="#18181b"/>
+                <ellipse cx="45" cy="54" rx="27" ry="36" transform="rotate(-12 45 54)" fill="#df5146" stroke="#18181b" stroke-width="2"/>
+                <ellipse cx="45" cy="54" rx="21" ry="28" transform="rotate(-12 45 54)" fill="#f8f5ed"/>
+                <ellipse cx="45" cy="54" rx="15" ry="20" transform="rotate(-12 45 54)" fill="#df5146"/>
+                <ellipse cx="45" cy="54" rx="9" ry="12" transform="rotate(-12 45 54)" fill="#f8f5ed"/>
+                <ellipse cx="45" cy="54" rx="4.5" ry="6" transform="rotate(-12 45 54)" fill="#df5146"/>
+                <circle cx="44" cy="55" r="2.6" fill="#facc15"/>
+                <line x1="44" y1="55" x2="55" y2="44" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+                <path d="M53 46 L62 37 L67 42 L58 51 Z" fill="#d6c5ab" stroke="#18181b" stroke-width="1.5"/>
+                <path d="M62 37 L77 23 L79 25 L67 42 Z" fill="#3a8c76" stroke="#18181b" stroke-width="1.2"/>
+                <path d="M76 24 C74 14, 83 8, 92 10 L95 19 C96 27, 89 35, 79 31 Z" fill="#2e8bc0" stroke="#18181b" stroke-width="1.8" stroke-linejoin="round"/>
+                <line x1="77" y1="26" x2="93" y2="14" stroke="#18181b" stroke-width="1.6"/>
+            </svg>
+        `;
+
+        // Petits jeux de mots / easter eggs discrets
+        const PUN_BANK = {
+            bust: [
+                'Trop gourmand, la cible a dit stop !',
+                'Le compteur a pris la grosse tête.',
+                'Marche arrière toute, on remballe !',
+                'C’était un peu trop d’ambition pour ce tour.'
+            ],
+            miss: [
+                'Le mur a apprécié l’hommage.',
+                'La cible était timide sur ce coup.',
+                'Option « jardinage » activée.',
+                'Pas de panique, c’était un tir de reconnaissance.'
+            ],
+            ton180: [
+                'Le carton plein, sans même un pli !',
+                'L’autodart n’en reviendrait pas.',
+                'Triple service compris, zéro monnaie à rendre.'
+            ],
+            close: [
+                'Rideau, c’est bouclé !',
+                'Affaire classée, dossier fermé.',
+                'C’est plié comme une flèche dans le mille.'
+            ],
+            wheel: [
+                'La pointe a parlé, pas de contestation.',
+                'Le destin a visé juste.',
+                'Tirage validé sans arbitrage vidéo.'
+            ],
+            victory: [
+                'On range les crayons, c’est gagné !',
+                'Contrat rempli, la cible peut souffler.',
+                'Dernier mot : double, net et sans bavure.'
+            ]
+        };
+
+        function pickPun(category, fallback = '') {
+            const list = PUN_BANK[category];
+            if (!list || !list.length) return fallback;
+            return list[secureRandomInt(list.length)];
+        }
+
+        // Audio Web Audio API (100% hors ligne)
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) audioCtx = new AudioContext();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+            } catch (e) {}
+            return audioCtx;
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !soundEnabled);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', soundEnabled);
+            if (soundEnabled) playClickSound();
+        }
+
+        function playTone(freq, type, duration, delay = 0, gainVal = 0.12) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playClickSound() { playTone(620, 'triangle', 0.06, 0, 0.09); }
+        function playChimeSound() {
+            playTone(523.25, 'sine', 0.16, 0, 0.12);
+            playTone(659.25, 'sine', 0.18, 0.08, 0.12);
+            playTone(783.99, 'sine', 0.28, 0.16, 0.14);
+        }
+        function playBustSound() {
+            playTone(220, 'sawtooth', 0.18, 0, 0.11);
+            playTone(155, 'sawtooth', 0.32, 0.14, 0.13);
+        }
+        function play180Sound() {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((n, i) => playTone(n, 'triangle', 0.22, i * 0.09, 0.15));
+            playTone(1046.5, 'sine', 0.45, 0.4, 0.16);
+        }
+        function playVictorySound() {
+            const fanfare = [
+                { f: 523.25, d: 0.12, t: 0 },
+                { f: 523.25, d: 0.12, t: 0.14 },
+                { f: 523.25, d: 0.12, t: 0.28 },
+                { f: 659.25, d: 0.28, t: 0.42 },
+                { f: 587.33, d: 0.14, t: 0.72 },
+                { f: 783.99, d: 0.5,  t: 0.88 }
+            ];
+            fanfare.forEach(n => playTone(n.f, 'triangle', n.d, n.t, 0.15));
+        }
+
+        // Flash Banner & Confettis
+        let flashTimeout = null;
+        function showFlashBanner(title, subtitle, style = 'gold') {
+            const overlay = document.getElementById('flash-overlay');
+            const banner = document.getElementById('flash-banner');
+            const titleEl = document.getElementById('flash-title');
+            const subEl = document.getElementById('flash-subtitle');
+
+            const styles = {
+                gold:  'bg-amber-950/90 border-amber-400 text-amber-300 shadow-amber-500/40',
+                red:   'bg-red-950/90 border-red-500 text-red-200 shadow-red-500/40',
+                green: 'bg-emerald-950/90 border-emerald-400 text-emerald-200 shadow-emerald-500/40'
+            };
+
+            titleEl.textContent = title;
+            subEl.textContent = subtitle;
+            banner.className = `fixed top-1/2 left-1/2 px-8 py-5 rounded-3xl border-4 shadow-2xl text-center backdrop-blur-md flash-banner-anim ${styles[style] || styles.gold}`;
+            overlay.classList.remove('hidden');
+
+            if (flashTimeout) clearTimeout(flashTimeout);
+            flashTimeout = setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 1450);
+        }
+
+        function triggerShake(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.classList.remove('animate-shake');
+            void el.offsetWidth;
+            el.classList.add('animate-shake');
+        }
+
+        let confettiAnimId = null;
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            canvas.classList.remove('hidden');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#ffffff'];
+            const pieces = Array.from({ length: 110 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * -canvas.height,
+                w: 8 + Math.random() * 8,
+                h: 6 + Math.random() * 6,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: 2.5 + Math.random() * 4,
+                vx: (Math.random() - 0.5) * 2.5,
+                rot: Math.random() * 360,
+                vRot: (Math.random() - 0.5) * 8
+            }));
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.rot += p.vRot;
+                    if (p.y > canvas.height + 20) {
+                        p.y = -20;
+                        p.x = Math.random() * canvas.width;
+                    }
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                confettiAnimId = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            confettiAnimId = null;
+            document.getElementById('confetti-canvas').classList.add('hidden');
+        }
+
+        // Données & Checkouts
+        const CRICKET_TARGETS = [20, 19, 18, 17, 16, 15, 25];
+        const BOGEY_NUMBERS = new Set([169, 168, 166, 165, 163, 162, 159]);
+        const CHECKOUT_TABLE = {
+            170: 'T20 • T20 • BULL', 167: 'T20 • T19 • BULL', 164: 'T20 • T18 • BULL',
+            161: 'T20 • T17 • BULL', 160: 'T20 • T20 • D20', 158: 'T20 • T20 • D19',
+            157: 'T20 • T19 • D20', 156: 'T20 • T20 • D18', 155: 'T20 • T19 • D19',
+            154: 'T20 • T18 • D20', 153: 'T20 • T19 • D18', 152: 'T20 • T20 • D16',
+            151: 'T20 • T17 • D20', 150: 'T20 • T18 • D18', 149: 'T20 • T19 • D16',
+            148: 'T20 • T20 • D14', 147: 'T20 • T17 • D18', 146: 'T20 • T18 • D16',
+            145: 'T20 • T15 • D20', 144: 'T20 • T20 • D12', 143: 'T20 • T17 • D16',
+            142: 'T20 • T14 • D20', 141: 'T20 • T19 • D12', 140: 'T20 • T20 • D10',
+            139: 'T20 • T13 • D20', 138: 'T20 • T18 • D12', 137: 'T20 • T19 • D10',
+            136: 'T20 • T20 • D8',  135: 'BULL • T20 • D20', 134: 'T20 • T14 • D16',
+            133: 'T20 • T19 • D8',  132: 'BULL • BULL • D16',131: 'T20 • T13 • D16',
+            130: 'T20 • T20 • D5',  129: 'T19 • T16 • D12', 128: 'T18 • T14 • D16',
+            127: 'T20 • T17 • D8',  126: 'T19 • T19 • D6',  125: 'BULL • T20 • D10',
+            124: 'T20 • T16 • D8',  123: 'T19 • T16 • D9',  122: 'T18 • T20 • D4',
+            121: 'T20 • T11 • D14', 120: 'T20 • 20 • D20',  119: 'T19 • T12 • D13',
+            118: 'T20 • 18 • D20',  117: 'T20 • 17 • D20',  116: 'T20 • 16 • D20',
+            115: 'T20 • 15 • D20',  114: 'T20 • 14 • D20',  113: 'T20 • 13 • D20',
+            112: 'T20 • 12 • D20',  111: 'T20 • 19 • D16',  110: 'T20 • 18 • D16',
+            109: 'T20 • 17 • D16',  108: 'T20 • 16 • D16',  107: 'T19 • 18 • D16',
+            106: 'T20 • 14 • D16',  105: 'T20 • 13 • D16',  104: 'T18 • 18 • D16',
+            103: 'T20 • 11 • D16',  102: 'T20 • 10 • D16',  101: 'T20 • 9 • D16',
+            100: 'T20 • D20',       99: 'T19 • 10 • D16',   98: 'T20 • D19',
+            97: 'T19 • D20',        96: 'T20 • D18',        95: 'T19 • D19',
+            94: 'T18 • D20',        93: 'T19 • D18',        92: 'T20 • D16',
+            91: 'T17 • D20',        90: 'T20 • D15',        89: 'T19 • D16',
+            88: 'T20 • D14',        87: 'T17 • D18',        86: 'T18 • D16',
+            85: 'T15 • D20',        84: 'T20 • D12',        83: 'T17 • D16',
+            82: 'BULL • D16',       81: 'T19 • D12',        80: 'T20 • D10',
+            79: 'T19 • D11',        78: 'T18 • D12',        77: 'T19 • D10',
+            76: 'T20 • D8',         75: 'T17 • D12',        74: 'T14 • D16',
+            73: 'T19 • D8',         72: 'T16 • D12',        71: 'T13 • D16',
+            70: 'T18 • D8',         69: 'T19 • D6',         68: 'T20 • D4',
+            67: 'T17 • D8',         66: 'T10 • D18',        65: '25 • D20',
+            64: 'T16 • D8',         63: 'T13 • D12',        62: 'T10 • D16',
+            61: '25 • D18',         60: '20 • D20',         59: '19 • D20',
+            58: '18 • D20',         57: '17 • D20',         56: '16 • D20',
+            55: '15 • D20',         54: '14 • D20',         53: '13 • D20',
+            52: '12 • D20',         51: '11 • D20',         50: 'BULL',
+            49: '9 • D20',          48: '16 • D16',         47: '7 • D20',
+            46: '6 • D20',          45: '13 • D16',         44: '12 • D16',
+            43: '3 • D20',          42: '10 • D16',         41: '9 • D20',
+            40: 'D20',              39: '7 • D16',          38: 'D19',
+            37: '5 • D16',          36: 'D18',              35: '3 • D16',
+            34: 'D17',              33: '1 • D16',          32: 'D16',
+            31: '15 • D8',          30: 'D15',              29: '13 • D8',
+            28: 'D14',              27: '11 • D8',          26: 'D13',
+            25: '9 • D8',           24: 'D12',              23: '7 • D8',
+            22: 'D11',              21: '5 • D8',           20: 'D10',
+            19: '3 • D8',           18: 'D9',               17: '1 • D8',
+            16: 'D8',               15: '7 • D4',           14: 'D7',
+            13: '5 • D4',           12: 'D6',               11: '3 • D4',
+            10: 'D5',               9: '1 • D4',            8: 'D4',
+            7: '3 • D2',            6: 'D3',                5: '1 • D2',
+            4: 'D2',                3: '1 • D1',            2: 'D1'
+        };
+        const X01_MODES = new Set(['501', '301']);
+        const X01_START_SCORES = { 501: 501, 301: 301 };
+
+        let state = {
+            mode: '501',
+            format: 'solo',
+            doubleOut: true,
+            showCheckout: true,
+            showHistory: false,
+            soloName: 'Philippe',
+            includePlayer3: false,
+            includePlayer4: false,
+            includeBot: false,
+            botLevel: 'medium',
+            wheelRotation: 0,
+            wheelSpinning: false,
+            botTimerId: null,
+            starterIndex: 0,
+            playerNames: ['Philippe', 'Alexandre', 'Lucia', ''],
+            players: [],
+            activePlayerIndex: 0,
+            dartsInTurn: [],
+            x01Multiplier: 1,
+            cricketMultiplier: 1,
+            historyLogX01: [],
+            undoStack: [],
+            lastFlashedCricketTarget: null
+        };
+
+        function getSoloRecordKey() {
+            if (state.mode === 'cricket') return 'darts_solo_best_cricket';
+            return `darts_solo_best_${state.mode}_${state.doubleOut ? 'do' : 'so'}`;
+        }
+
+        function readSoloRecord() {
+            try {
+                const raw = localStorage.getItem(getSoloRecordKey());
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveSoloRecordIfBetter(darts, turns) {
+            try {
+                const prev = readSoloRecord();
+                if (!prev || darts < prev.darts || (darts === prev.darts && turns < prev.turns)) {
+                    localStorage.setItem(getSoloRecordKey(), JSON.stringify({ darts, turns }));
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        function updateSoloRecordHint() {
+            const hint = document.getElementById('solo-record-hint');
+            if (!hint) return;
+            const rec = readSoloRecord();
+            const modeLabel = state.mode === 'cricket' ? 'Cricket' : `${state.mode} (${state.doubleOut ? 'Double Out' : 'Straight Out'})`;
+            hint.textContent = rec
+                ? `Record Solo (${modeLabel}) : ${rec.darts} fléchettes (${rec.turns} volées)`
+                : `Record Solo (${modeLabel}) : aucun pour l'instant`;
+        }
+
+        function selectMode(mode) {
+            playClickSound();
+            state.mode = mode;
+            ['501', '301', 'cricket'].forEach(m => {
+                const btn = document.getElementById(`mode-btn-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? 'dart-btn p-3.5 rounded-2xl border-2 border-dartGreen bg-dartGreen/10 text-left transition'
+                    : 'dart-btn p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-800/50 text-left transition';
+            });
+            const x01Opts = document.getElementById('options-x01');
+            if (x01Opts) x01Opts.classList.toggle('hidden', mode === 'cricket');
+            updateSoloRecordHint();
+        }
+
+        function syncToggleButton(btnId, isOn) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            btn.className = isOn
+                ? 'w-14 h-8 rounded-full bg-dartGreen p-1 transition-colors flex items-center justify-end shrink-0'
+                : 'w-14 h-8 rounded-full bg-slate-700 p-1 transition-colors flex items-center justify-start shrink-0';
+        }
+
+        function toggleDoubleOut() {
+            playClickSound();
+            state.doubleOut = !state.doubleOut;
+            syncToggleButton('toggle-double-out', state.doubleOut);
+            updateSoloRecordHint();
+        }
+
+        function toggleCheckoutSuggestions() {
+            playClickSound();
+            state.showCheckout = !state.showCheckout;
+            syncToggleButton('toggle-checkout', state.showCheckout);
+        }
+
+        function toggleHistory() {
+            playClickSound();
+            state.showHistory = !state.showHistory;
+            const card = document.getElementById('history-x01-card');
+            const btn = document.getElementById('btn-toggle-history');
+            if (card) card.classList.toggle('hidden', !state.showHistory);
+            if (btn) btn.textContent = state.showHistory ? "Masquer l'historique" : "Afficher l'historique";
+        }
+
+        function selectFormat(format) {
+            state.format = format === 'multi' ? 'multi' : 'solo';
+            const isSolo = state.format === 'solo';
+
+            const soloBtn = document.getElementById('format-btn-solo');
+            const multiBtn = document.getElementById('format-btn-multi');
+            if (soloBtn) {
+                soloBtn.className = isSolo
+                    ? 'dart-btn p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-500/15 text-left transition'
+                    : 'dart-btn p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-800/50 text-left transition';
+            }
+            if (multiBtn) {
+                multiBtn.className = !isSolo
+                    ? 'dart-btn p-3.5 rounded-2xl border-2 border-dartGreen bg-dartGreen/15 text-left transition'
+                    : 'dart-btn p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-800/50 text-left transition';
+            }
+
+            document.getElementById('solo-setup-panel').classList.toggle('hidden', !isSolo);
+            document.getElementById('multi-setup-panel').classList.toggle('hidden', isSolo);
+
+            const subtitle = document.getElementById('setup-subtitle');
+            const launchBtn = document.getElementById('btn-launch-game');
+            if (isSolo) {
+                const name = (state.soloName || '').trim() || 'Philippe';
+                if (subtitle) subtitle.textContent = state.includeBot ? `Mode Solo vs Ordi — ${name}` : `Mode Solo actif — ${name}`;
+                if (launchBtn) launchBtn.textContent = state.includeBot ? 'LANCER SOLO VS ORDI' : 'LANCER LA PARTIE SOLO';
+                updateSoloRecordHint();
+            } else {
+                if (subtitle) subtitle.textContent = 'Mode Multijoueurs — choisissez vos joueurs et le départ';
+                if (launchBtn) launchBtn.textContent = 'LANCER LA PARTIE MULTI';
+                renderPlayerInputs();
+            }
+        }
+
+        function updateSoloName(value) {
+            state.soloName = value;
+            if (state.format === 'solo') {
+                const name = (value || '').trim() || 'Philippe';
+                const subtitle = document.getElementById('setup-subtitle');
+                if (subtitle) subtitle.textContent = state.includeBot ? `Mode Solo vs Ordi — ${name}` : `Mode Solo actif — ${name}`;
+            }
+        }
+
+        function toggleBotOpponent() {
+            playClickSound();
+            state.includeBot = !state.includeBot;
+            const btn = document.getElementById('toggle-bot');
+            const row = document.getElementById('bot-level-row');
+            if (btn) {
+                btn.textContent = state.includeBot ? '✓ Ordi' : '+ Ordi';
+                btn.className = state.includeBot
+                    ? 'dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition'
+                    : 'dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 transition';
+            }
+            if (row) row.classList.toggle('hidden', !state.includeBot);
+            selectFormat('solo');
+        }
+
+        function toggleOptionalPlayer(slotIdx) {
+            playClickSound();
+            if (slotIdx === 2) state.includePlayer3 = !state.includePlayer3;
+            if (slotIdx === 3) state.includePlayer4 = !state.includePlayer4;
+            renderPlayerInputs();
+        }
+
+        function setBotLevel(level) {
+            playClickSound();
+            state.botLevel = ['easy', 'medium', 'hard'].includes(level) ? level : 'medium';
+            ['easy', 'medium', 'hard'].forEach(lvl => {
+                const btn = document.getElementById(`bot-lvl-${lvl}`);
+                if (!btn) return;
+                btn.className = lvl === state.botLevel
+                    ? 'dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                    : 'dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700';
+            });
+            if (state.format === 'solo' && state.includeBot) {
+                const subtitle = document.getElementById('setup-subtitle');
+                if (subtitle) subtitle.textContent = `Mode Solo vs Ordi — ${state.soloName || 'Philippe'}`;
+            }
+        }
+
+        function getMultiplayerSlotIndices() {
+            const indices = [0, 1];
+            if (state.includePlayer3) indices.push(2);
+            if (state.includePlayer4) indices.push(3);
+            return indices;
+        }
+
+        function getActiveMultiplayerNames() {
+            const defaults = ['Philippe', 'Alexandre', 'Lucia', 'Joueur 4'];
+            return getMultiplayerSlotIndices().map((idx, pos) => {
+                const raw = (state.playerNames[idx] || '').trim();
+                return raw || defaults[idx] || `Joueur ${pos + 1}`;
+            });
+        }
+
+        function renderPlayerInputs() {
+            const list = document.getElementById('players-input-list');
+            if (!list) return;
+            list.innerHTML = '';
+
+            const defaults = ['Philippe', 'Alexandre', 'Lucia', 'Joueur 4'];
+            getMultiplayerSlotIndices().forEach((slotIdx, pos) => {
+                const val = state.playerNames[slotIdx] || defaults[slotIdx] || `Joueur ${pos + 1}`;
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2';
+                row.innerHTML = `
+                    <div class="w-8 h-12 rounded-xl bg-slate-800 flex items-center justify-center font-black text-slate-400 text-sm">${pos + 1}</div>
+                    <input type="text" value="${val.replace(/"/g, '&quot;')}" oninput="state.playerNames[${slotIdx}] = this.value; renderStarterSelector();"
+                        placeholder="${defaults[slotIdx]}"
+                        class="flex-1 h-12 px-4 rounded-xl bg-slate-950 border border-slate-700 focus:border-dartGreen focus:outline-none font-bold text-white transition">
+                `;
+                list.appendChild(row);
+            });
+
+            const p3Btn = document.getElementById('toggle-p3');
+            if (p3Btn) {
+                p3Btn.textContent = state.includePlayer3 ? '✓ Lucia' : '+ Lucia';
+                p3Btn.className = state.includePlayer3
+                    ? 'dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-dartGreen/20 text-dartGreen border border-dartGreen/40 transition'
+                    : 'dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 transition';
+            }
+
+            const p4Btn = document.getElementById('toggle-p4');
+            if (p4Btn) {
+                p4Btn.textContent = state.includePlayer4 ? '✓ J4' : '+ J4';
+                p4Btn.className = state.includePlayer4
+                    ? 'dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-dartGreen/20 text-dartGreen border border-dartGreen/40 transition'
+                    : 'dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 transition';
+            }
+
+            renderStarterSelector();
+        }
+
+        function renderStarterSelector() {
+            const container = document.getElementById('starter-selector');
+            if (!container) return;
+            const names = getActiveMultiplayerNames();
+            if (state.starterIndex >= names.length) state.starterIndex = 0;
+
+            container.innerHTML = names.map((name, idx) => {
+                const active = idx === state.starterIndex;
+                return `
+                    <button type="button" onclick="state.starterIndex = ${idx}; playClickSound(); renderStarterSelector();"
+                        class="dart-btn px-2.5 py-2 rounded-xl text-xs font-black truncate border transition ${
+                            active
+                                ? 'bg-dartGreen/20 text-dartGreen border-dartGreen'
+                                : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-slate-500'
+                        }">${name}</button>
+                `;
+            }).join('');
+        }
+
+        function openWheelModal() {
+            playClickSound();
+            state.wheelSpinning = false;
+            document.getElementById('wheel-result').textContent = 'Cliquez sur Lancer';
+            rouletteSlotsCache = null;
+            currentDartPocketIdx = secureRandomInt(ROULETTE_POCKETS);
+            drawStarterWheel();
+            document.getElementById('modal-wheel').classList.remove('hidden');
+        }
+
+        function closeWheelModal() {
+            const modal = document.getElementById('modal-wheel');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function clearBotTimer() {
+            if (state.botTimerId) {
+                clearTimeout(state.botTimerId);
+                state.botTimerId = null;
+            }
+        }
+
+        function initGameSession(names, starterIndex = 0, isSolo = false) {
+            clearBotTimer();
+            stopConfetti();
+
+            const safeNames = (Array.isArray(names) && names.length ? names : ['Philippe']).map((n, i) => (n || '').trim() || `Joueur ${i + 1}`);
+            state.activePlayerIndex = Math.min(Math.max(0, starterIndex), safeNames.length - 1);
+            state.dartsInTurn = [];
+            state.x01Multiplier = 1;
+            state.cricketMultiplier = 1;
+            state.historyLogX01 = [];
+            state.undoStack = [];
+            state.lastFlashedCricketTarget = null;
+
+            const badge = document.getElementById('header-mode-badge');
+            if (state.mode === 'cricket') {
+                state.players = safeNames.map(name => {
+                    const marks = {};
+                    CRICKET_TARGETS.forEach(t => { marks[t] = 0; });
+                    return {
+                        name,
+                        score: 0,
+                        turns: 0,
+                        dartsThrown: 0,
+                        marks,
+                        isBot: /^ordi\b/i.test(name)
+                    };
+                });
+                badge.textContent = isSolo ? 'SOLO • CRICKET' : 'CRICKET';
+                showScreen('screen-cricket');
+                renderCricket();
+            } else {
+                const startScore = X01_START_SCORES[state.mode] || 501;
+                state.players = safeNames.map(name => ({
+                    name,
+                    score: startScore,
+                    turnStartScore: startScore,
+                    turns: 0,
+                    dartsThrown: 0,
+                    totalScored: 0,
+                    lastTurn: null,
+                    isBot: /^ordi\b/i.test(name)
+                }));
+                badge.textContent = isSolo ? `SOLO • ${state.mode}` : state.mode;
+                const doubleBadge = document.getElementById('double-out-badge');
+                if (doubleBadge) {
+                    doubleBadge.textContent = state.doubleOut ? 'Double Out ACTIF' : 'Straight Out';
+                }
+                showScreen('screen-x01');
+                renderX01();
+            }
+
+            badge.classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+            scheduleBotTurnIfNeeded();
+        }
+
+        function secureRandomInt(maxExclusive) {
+            if (maxExclusive <= 1) return 0;
+            try {
+                if (window.crypto && window.crypto.getRandomValues) {
+                    const arr = new Uint32Array(1);
+                    const limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+                    let val = 0;
+                    do {
+                        window.crypto.getRandomValues(arr);
+                        val = arr[0];
+                    } while (val >= limit);
+                    return val % maxExclusive;
+                }
+            } catch (e) {}
+            return Math.floor(Math.random() * maxExclusive);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const palette = {
+                info: 'bg-slate-800 border-slate-600 text-white',
+                warning: 'bg-amber-950/95 border-amber-500 text-amber-200',
+                error: 'bg-red-950/95 border-red-500 text-red-200'
+            };
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-2xl border text-sm font-bold text-center shadow-xl fade-in ${palette[type] || palette.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 1900);
+        }
+
+        // Cible de fléchettes de tirage au sort (secteurs répartis entre les joueurs actifs)
+        const ROULETTE_POCKETS = 20;
+        let wheelStreakCount = 0;
+        let lastWheelStarterIdx = null;
+        let currentDartPocketIdx = 0;
+        let rouletteSlotsCache = null;
+
+        function buildRouletteSlots() {
+            if (rouletteSlotsCache) return rouletteSlotsCache;
+            const names = getActiveMultiplayerNames();
+            // Dispatch équilibré puis mélangé aléatoirement à chaque ouverture de la modale
+            const slots = Array.from({ length: ROULETTE_POCKETS }, (_, i) => {
+                const playerIdx = i % names.length;
+                return { playerIdx, label: names[playerIdx] };
+            });
+            for (let i = slots.length - 1; i > 0; i--) {
+                const j = secureRandomInt(i + 1);
+                const tmp = slots[i];
+                slots[i] = slots[j];
+                slots[j] = tmp;
+            }
+            // Évite d'avoir 3 cases identiques collées si possible
+            for (let i = 2; i < slots.length; i++) {
+                if (slots[i].playerIdx === slots[i - 1].playerIdx && slots[i].playerIdx === slots[i - 2].playerIdx) {
+                    const swapIdx = (i + 1 + secureRandomInt(slots.length - 1)) % slots.length;
+                    const tmp = slots[i];
+                    slots[i] = slots[swapIdx];
+                    slots[swapIdx] = tmp;
+                }
+            }
+            rouletteSlotsCache = slots;
+            return rouletteSlotsCache;
+        }
+
+        function getPlayerInitials(name) {
+            const clean = (name || '').trim();
+            if (!clean) return 'J';
+            return clean.slice(0, 2);
+        }
+
+        function polarToCartesian(cx, cy, r, angleDeg) {
+            const rad = ((angleDeg - 90) * Math.PI) / 180;
+            return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+        }
+
+        function describeSectorPath(cx, cy, rInner, rOuter, startAngle, endAngle) {
+            const p1 = polarToCartesian(cx, cy, rOuter, startAngle);
+            const p2 = polarToCartesian(cx, cy, rOuter, endAngle);
+            const p3 = polarToCartesian(cx, cy, rInner, endAngle);
+            const p4 = polarToCartesian(cx, cy, rInner, startAngle);
+            const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+            return [
+                `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+                `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+                `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
+                `A ${rInner} ${rInner} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+                'Z'
+            ].join(' ');
+        }
+
+        function positionDartAtPocket(pocketIdx, landed) {
+            const group = document.getElementById('dart-pointer-group');
+            if (!group) return;
+
+            const sliceDeg = 360 / ROULETTE_POCKETS;
+            const midAngle = pocketIdx * sliceDeg + sliceDeg / 2;
+            const cx = 120, cy = 120;
+
+            // Point d'impact exact sur le secteur sélectionné (anneau simple/double)
+            const hit = polarToCartesian(cx, cy, landed ? 86 : 114, midAngle);
+            const tail = polarToCartesian(cx, cy, landed ? 148 : 176, midAngle + 7);
+            const perp = midAngle + 90;
+            const finLeft = polarToCartesian(tail.x, tail.y, 11, perp);
+            const finRight = polarToCartesian(tail.x, tail.y, 11, perp + 180);
+            const finMid = polarToCartesian(cx, cy, landed ? 133 : 161, midAngle + 5.5);
+            const tipBaseA = polarToCartesian(hit.x, hit.y, 4.5, perp);
+            const tipBaseB = polarToCartesian(hit.x, hit.y, 4.5, perp + 180);
+            const tipNose = polarToCartesian(cx, cy, landed ? 77 : 105, midAngle);
+
+            const shaft = document.getElementById('dart-shaft');
+            const shaftCore = document.getElementById('dart-shaft-core');
+            const tip = document.getElementById('dart-tip');
+            const finA = document.getElementById('dart-fin-a');
+            const finB = document.getElementById('dart-fin-b');
+            const impact = document.getElementById('dart-impact');
+
+            if (shaft) {
+                shaft.setAttribute('x1', hit.x.toFixed(1));
+                shaft.setAttribute('y1', hit.y.toFixed(1));
+                shaft.setAttribute('x2', tail.x.toFixed(1));
+                shaft.setAttribute('y2', tail.y.toFixed(1));
+            }
+            if (shaftCore) {
+                shaftCore.setAttribute('x1', hit.x.toFixed(1));
+                shaftCore.setAttribute('y1', hit.y.toFixed(1));
+                shaftCore.setAttribute('x2', tail.x.toFixed(1));
+                shaftCore.setAttribute('y2', tail.y.toFixed(1));
+            }
+            if (tip) {
+                tip.setAttribute('points', `${tipNose.x.toFixed(1)},${tipNose.y.toFixed(1)} ${tipBaseA.x.toFixed(1)},${tipBaseA.y.toFixed(1)} ${tipBaseB.x.toFixed(1)},${tipBaseB.y.toFixed(1)}`);
+            }
+            if (finA) {
+                finA.setAttribute('points', `${tail.x.toFixed(1)},${tail.y.toFixed(1)} ${finLeft.x.toFixed(1)},${finLeft.y.toFixed(1)} ${finMid.x.toFixed(1)},${finMid.y.toFixed(1)}`);
+            }
+            if (finB) {
+                finB.setAttribute('points', `${tail.x.toFixed(1)},${tail.y.toFixed(1)} ${finRight.x.toFixed(1)},${finRight.y.toFixed(1)} ${finMid.x.toFixed(1)},${finMid.y.toFixed(1)}`);
+            }
+            if (impact) {
+                impact.setAttribute('cx', hit.x.toFixed(1));
+                impact.setAttribute('cy', hit.y.toFixed(1));
+                impact.setAttribute('r', landed ? '5.5' : '0');
+            }
+
+            group.setAttribute('opacity', landed ? '1' : '0.45');
+        }
+
+        function drawStarterWheel() {
+            const group = document.getElementById('dartboard-sectors');
+            if (!group) return;
+            const slots = buildRouletteSlots();
+            const cx = 120, cy = 120;
+            const sliceDeg = 360 / slots.length;
+
+            group.innerHTML = slots.map((slot, i) => {
+                const start = i * sliceDeg;
+                const end = start + sliceDeg;
+                const mid = start + sliceDeg / 2;
+                const isWinner = i === currentDartPocketIdx;
+                const isEven = i % 2 === 0;
+                // Couleurs traditionnelles : noir/crème pour les simples, rouge/vert pour doubles et triples
+                const singleFill = isEven ? '#111827' : '#f5f0e1';
+                const ringFill = isEven ? '#dc2626' : '#15803d';
+                const textFill = isEven ? '#f8fafc' : '#111827';
+                const labelPos = polarToCartesian(cx, cy, 86, mid);
+                const initials = getPlayerInitials(slot.label);
+
+                return `
+                    <g>
+                        <path d="${describeSectorPath(cx, cy, 24, 114, start, end)}"
+                            fill="${singleFill}"
+                            stroke="${isWinner ? '#fde047' : '#d4d4d8'}"
+                            stroke-width="${isWinner ? '2.8' : '0.8'}" />
+                        <path d="${describeSectorPath(cx, cy, 102, 114, start, end)}"
+                            fill="${ringFill}" stroke="#e5e7eb" stroke-width="0.6" />
+                        <path d="${describeSectorPath(cx, cy, 60, 72, start, end)}"
+                            fill="${ringFill}" stroke="#e5e7eb" stroke-width="0.6" />
+                        <text x="${labelPos.x.toFixed(1)}" y="${labelPos.y.toFixed(1)}"
+                            fill="${textFill}" font-size="8.5" font-weight="900"
+                            text-anchor="middle" dominant-baseline="middle"
+                            transform="rotate(${mid.toFixed(1)} ${labelPos.x.toFixed(1)} ${labelPos.y.toFixed(1)})">
+                            ${initials}
+                        </text>
+                    </g>
+                `;
+            }).join('');
+
+            positionDartAtPocket(currentDartPocketIdx, true);
+        }
+
+        function spinStarterWheel() {
+            if (state.wheelSpinning) return;
+            const names = getActiveMultiplayerNames();
+            if (names.length < 2) return;
+            const slots = buildRouletteSlots();
+            state.wheelSpinning = true;
+            playClickSound();
+
+            const pocketCount = slots.length;
+            // Nombre de pas aléatoire (3 à 50) + sens aléatoire (horaire ou anti-horaire) à chaque lancer
+            let totalSteps = 3 + secureRandomInt(48);
+            const direction = secureRandomInt(2) === 0 ? 1 : -1;
+            const startPocket = currentDartPocketIdx;
+
+            // Évite les séries trop longues du même joueur (max 2 fois d'affilée)
+            let candidateIdx = (((startPocket + totalSteps * direction) % pocketCount) + pocketCount) % pocketCount;
+            if (lastWheelStarterIdx !== null && wheelStreakCount >= 2 && slots[candidateIdx].playerIdx === lastWheelStarterIdx) {
+                for (let offset = 1; offset < pocketCount; offset++) {
+                    const altIdx = (((candidateIdx + offset * direction) % pocketCount) + pocketCount) % pocketCount;
+                    if (slots[altIdx].playerIdx !== lastWheelStarterIdx) {
+                        totalSteps += offset;
+                        candidateIdx = altIdx;
+                        break;
+                    }
+                }
+            }
+
+            let step = 0;
+
+            function runStep() {
+                step += 1;
+                const pocketIdx = (((startPocket + step * direction) % pocketCount) + pocketCount) % pocketCount;
+                currentDartPocketIdx = pocketIdx;
+                drawStarterWheel();
+
+                const isFinal = step >= totalSteps;
+                positionDartAtPocket(pocketIdx, isFinal);
+
+                const progress = step / totalSteps;
+                const freq = 420 + (pocketIdx % 7) * 55 + progress * 220;
+                playTone(freq, 'triangle', isFinal ? 0.14 : 0.035, 0, isFinal ? 0.1 : 0.045);
+
+                if (isFinal) {
+                    const winnerPocket = slots[pocketIdx];
+                    if (winnerPocket.playerIdx === lastWheelStarterIdx) {
+                        wheelStreakCount += 1;
+                    } else {
+                        lastWheelStarterIdx = winnerPocket.playerIdx;
+                        wheelStreakCount = 1;
+                    }
+                    state.starterIndex = winnerPocket.playerIdx;
+                    renderStarterSelector();
+                    document.getElementById('wheel-result').textContent = `${winnerPocket.label} commence !`;
+                    if (secureRandomInt(100) < 45) {
+                        showToast(pickPun('wheel'), 'info');
+                    }
+                    playChimeSound();
+                    state.wheelSpinning = false;
+                    return;
+                }
+
+                // Décélération progressive façon roulette sur la cible
+                const delay = Math.round(32 + Math.pow(progress, 2.4) * 185);
+                state.botTimerId = setTimeout(runStep, delay);
+            }
+
+            clearBotTimer();
+            runStep();
+        }
+        function startGame() {
+            const isSolo = state.format === 'solo';
+            if (isSolo) {
+                const soloName = (state.soloName || '').trim() || 'Philippe';
+                const names = [soloName];
+                if (state.includeBot) {
+                    const lvlLabel = state.botLevel === 'easy' ? 'Débutant' : state.botLevel === 'hard' ? 'Pro' : 'Club';
+                    names.push(`Ordi (${lvlLabel})`);
+                }
+                initGameSession(names, 0, !state.includeBot);
+            } else {
+                const names = getActiveMultiplayerNames();
+                const starterIdx = Math.min(Math.max(0, state.starterIndex), names.length - 1);
+                initGameSession(names, starterIdx, false);
+            }
+        }
+
+        function scheduleBotTurnIfNeeded() {
+            clearBotTimer();
+            const current = state.players[state.activePlayerIndex];
+            if (!current || !current.isBot) return;
+
+            state.botTimerId = setTimeout(() => {
+                if (state.mode === 'cricket') {
+                    const openTargets = CRICKET_TARGETS.filter(t => current.marks[t] < 3);
+                    const target = openTargets.length ? openTargets[0] : 25;
+                    const hits = state.botLevel === 'hard' ? 3 : state.botLevel === 'medium' ? 2 : 1;
+                    setCricketMultiplier(target === 25 ? 1 : hits);
+                    hitCricketTarget(target, target === 25 ? (state.botLevel === 'hard' ? 2 : 1) : null);
+                } else {
+                    const multRange = state.botLevel === 'hard' ? 3 : state.botLevel === 'medium' ? 2 : 1;
+                    const basePool = state.botLevel === 'hard' ? [20, 19, 18] : state.botLevel === 'medium' ? [20, 19, 15, 10] : [20, 10, 5, 1];
+                    const base = basePool[Math.floor(Math.random() * basePool.length)];
+                    const mult = Math.min(multRange, Math.max(1, Math.ceil(Math.random() * multRange)));
+                    setX01Multiplier(mult);
+                    throwX01Dart(base);
+                }
+                scheduleBotTurnIfNeeded();
+            }, 650);
+        }
+
+        function showScreen(screenId) {
+            ['screen-setup', 'screen-x01', 'screen-cricket'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            });
+            const target = document.getElementById(screenId);
+            target.classList.remove('hidden');
+            target.classList.add('flex');
+        }
+
+        function confirmReturnHome() { document.getElementById('modal-confirm-menu').classList.remove('hidden'); }
+        function closeConfirmMenu() { document.getElementById('modal-confirm-menu').classList.add('hidden'); }
+        function returnToMenu() {
+            clearBotTimer();
+            stopConfetti();
+            closeConfirmMenu();
+            closeWheelModal();
+            document.getElementById('modal-victory').classList.add('hidden');
+            document.getElementById('header-mode-badge').classList.add('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            selectFormat(state.format);
+            showScreen('screen-setup');
+        }
+        function rematch() {
+            document.getElementById('modal-victory').classList.add('hidden');
+            startGame();
+        }
+
+        function pushUndoState() {
+            const snapshot = JSON.stringify({
+                players: state.players,
+                activePlayerIndex: state.activePlayerIndex,
+                dartsInTurn: state.dartsInTurn,
+                historyLogX01: state.historyLogX01
+            });
+            state.undoStack.push(snapshot);
+            if (state.undoStack.length > 80) state.undoStack.shift();
+        }
+
+        function undoLastAction() {
+            if (state.undoStack.length === 0) {
+                showToast('Rien à annuler.', 'info');
+                return;
+            }
+            playClickSound();
+            const last = JSON.parse(state.undoStack.pop());
+            state.players = last.players;
+            state.activePlayerIndex = last.activePlayerIndex;
+            state.dartsInTurn = last.dartsInTurn;
+            state.historyLogX01 = last.historyLogX01;
+            if (state.mode === 'cricket') renderCricket();
+            else renderX01();
+            showToast('Dernier coup annulé.', 'info');
+        }
+
+        function triggerVictory(player, statsText, isSolo = false) {
+            playVictorySound();
+            startConfetti();
+            document.getElementById('victory-kicker').textContent = isSolo ? 'Manche terminée !' : 'Victoire !';
+            document.getElementById('winner-name').textContent = player.name;
+            const pun = secureRandomInt(100) < 60 ? ` — ${pickPun('victory')}` : '';
+            document.getElementById('winner-stats').textContent = statsText + pun;
+            document.getElementById('modal-victory').classList.remove('hidden');
+        }
+
+        function updateDartDots(prefix, count) {
+            const container = document.getElementById(`dart-dots-${prefix}`);
+            const counter = document.getElementById(`dart-counter-${prefix}`);
+            counter.textContent = `${count}/3`;
+            const dots = container.querySelectorAll('span.w-3');
+            dots.forEach((dot, i) => {
+                dot.className = i < count
+                    ? 'w-3 h-3 rounded-full bg-dartGreen transition-all'
+                    : 'w-3 h-3 rounded-full bg-slate-700 transition-all';
+            });
+        }
+
+        // Logique 501 / 301
+        function syncX01MultiplierButtons() {
+            [2, 3].forEach(m => {
+                const btn = document.getElementById(`x01-mult-${m}`);
+                if (!btn) return;
+                const active = state.x01Multiplier === m;
+                btn.className = active
+                    ? 'dart-btn py-2.5 rounded-xl font-black text-xs sm:text-sm border-2 border-dartGreen bg-dartGreen/20 text-dartGreen transition'
+                    : 'dart-btn py-2.5 rounded-xl font-black text-xs sm:text-sm border-2 border-slate-700 bg-slate-800 text-slate-300 transition';
+            });
+        }
+
+        function setX01Multiplier(mult) {
+            state.x01Multiplier = mult === 2 || mult === 3 ? mult : 1;
+            syncX01MultiplierButtons();
+        }
+
+        function toggleX01Multiplier(mult) {
+            playClickSound();
+            state.x01Multiplier = state.x01Multiplier === mult ? 1 : mult;
+            syncX01MultiplierButtons();
+        }
+
+        function throwX01Dart(base) {
+            let mult = state.x01Multiplier;
+            let value = base * mult;
+            let label = `${base}`;
+            let isDouble = false;
+
+            if (base === 0) {
+                value = 0; label = '0'; mult = 1;
+            } else if (base === 50) {
+                value = 50; label = 'BULL'; isDouble = true; mult = 1;
+            } else if (base === 25) {
+                if (mult === 3) {
+                    showToast('Pas de triple sur 25 !', 'warning');
+                    return;
+                }
+                value = mult === 2 ? 50 : 25;
+                label = mult === 2 ? 'BULL' : '25';
+                isDouble = mult === 2;
+            } else {
+                if (mult === 2) { label = `D${base}`; isDouble = true; }
+                else if (mult === 3) { label = `T${base}`; }
+            }
+
+            pushUndoState();
+            const player = state.players[state.activePlayerIndex];
+            const isSolo = state.players.length === 1;
+            const remaining = player.score - value;
+            const isBust = remaining < 0 || (state.doubleOut && (remaining === 1 || (remaining === 0 && !isDouble)));
+
+            if (isBust) {
+                playBustSound();
+                triggerShake('x01-keypad-section');
+                const bustSub = secureRandomInt(100) < 55
+                    ? `${player.name} reste à ${player.turnStartScore} • ${pickPun('bust')}`
+                    : `${player.name} reste à ${player.turnStartScore}`;
+                showFlashBanner('BUST !', bustSub, 'red');
+                const dartsBeforeBust = state.dartsInTurn.length;
+                player.dartsThrown += (3 - dartsBeforeBust);
+                player.score = player.turnStartScore;
+                player.turns += 1;
+                player.lastTurn = 'BUST';
+                state.historyLogX01.unshift({ player: player.name, label: 'BUST', total: 0, isBust: true, left: player.score });
+                finishX01Turn();
+                return;
+            }
+
+            player.score = remaining;
+            player.dartsThrown += 1;
+            state.dartsInTurn.push({ label, value });
+
+            if (player.score === 0) {
+                const turnTotal = state.dartsInTurn.reduce((acc, d) => acc + d.value, 0);
+                const labels = state.dartsInTurn.map(d => d.label).join(' • ');
+                player.turns += 1;
+                player.totalScored += turnTotal;
+                player.lastTurn = turnTotal;
+                state.historyLogX01.unshift({ player: player.name, label: labels, total: turnTotal, isBust: false, left: 0 });
+                const avg = (player.totalScored / player.turns).toFixed(1);
+                renderX01();
+                let statsText = `Moyenne : ${avg} pts / volée (${player.turns} volées, ${player.dartsThrown} fléchettes)`;
+                if (isSolo) {
+                    const isNewRecord = saveSoloRecordIfBetter(player.dartsThrown, player.turns);
+                    statsText += isNewRecord ? ' • Nouveau record Solo !' : '';
+                }
+                triggerVictory(player, statsText, isSolo);
+                return;
+            }
+
+            setX01Multiplier(1);
+
+            if (state.dartsInTurn.length >= 3) {
+                const turnTotal = state.dartsInTurn.reduce((acc, d) => acc + d.value, 0);
+                const labels = state.dartsInTurn.map(d => d.label).join(' • ');
+                player.turns += 1;
+                player.totalScored += turnTotal;
+                player.lastTurn = turnTotal;
+                state.historyLogX01.unshift({ player: player.name, label: labels, total: turnTotal, isBust: false, left: player.score });
+
+                if (turnTotal === 180) {
+                    play180Sound();
+                    const sub180 = secureRandomInt(100) < 60 ? pickPun('ton180') : `Énorme volée de ${player.name} !`;
+                    showFlashBanner('180 !', sub180, 'gold');
+                } else if (turnTotal >= 100) {
+                    playChimeSound();
+                } else if (turnTotal === 0 && secureRandomInt(100) < 35) {
+                    showToast(pickPun('miss'), 'info');
+                    playClickSound();
+                } else {
+                    playClickSound();
+                }
+                finishX01Turn();
+            } else {
+                if (value === 0 && secureRandomInt(100) < 30) {
+                    showToast(pickPun('miss'), 'info');
+                }
+                playClickSound();
+                renderX01();
+            }
+        }
+
+        function passTurnX01() {
+            playClickSound();
+            pushUndoState();
+            const player = state.players[state.activePlayerIndex];
+            const dartsInVolley = state.dartsInTurn.length;
+            player.dartsThrown += (3 - dartsInVolley);
+            const turnTotal = state.dartsInTurn.reduce((acc, d) => acc + d.value, 0);
+            const labels = dartsInVolley ? state.dartsInTurn.map(d => d.label).join(' • ') : 'Passé';
+            player.turns += 1;
+            player.totalScored += turnTotal;
+            player.lastTurn = turnTotal;
+            state.historyLogX01.unshift({ player: player.name, label: labels, total: turnTotal, isBust: false, left: player.score });
+            finishX01Turn();
+        }
+
+        function finishX01Turn() {
+            state.dartsInTurn = [];
+            state.x01Multiplier = 1;
+            state.activePlayerIndex = (state.activePlayerIndex + 1) % state.players.length;
+            state.players[state.activePlayerIndex].turnStartScore = state.players[state.activePlayerIndex].score;
+            setX01Multiplier(1);
+            renderX01();
+            scheduleBotTurnIfNeeded();
+        }
+
+        function renderX01() {
+            if (state.mode === 'atc' || state.mode === 'shanghai') {
+                renderSpecialMode();
+                return;
+            }
+            const grid = document.getElementById('players-x01-grid');
+            grid.innerHTML = '';
+            const isSolo = state.players.length === 1;
+            grid.className = isSolo ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+
+            state.players.forEach((p, idx) => {
+                const isActive = idx === state.activePlayerIndex;
+                const avg = p.turns > 0 ? (p.totalScored / p.turns).toFixed(1) : '0.0';
+                const card = document.createElement('div');
+                card.className = `rounded-3xl p-5 border-2 transition-all flex flex-col justify-between ${
+                    isActive ? 'bg-dartCard active-player-glow scale-[1.01]' : 'bg-dartCard/60 border-dartBorder opacity-85'
+                }`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-extrabold text-lg sm:text-xl truncate ${isActive ? 'text-dartGreen' : 'text-white'}">${p.name}</span>
+                        <div class="flex items-center gap-2">
+                            ${isSolo ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">SOLO</span>' : ''}
+                            ${isActive ? '<span class="w-3 h-3 rounded-full bg-dartGreen animate-pulse"></span>' : ''}
+                        </div>
+                    </div>
+                    <div class="text-6xl sm:text-7xl font-black tracking-tighter text-center my-2 ${isActive ? 'text-white' : 'text-slate-300'}">${p.score}</div>
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-400 border-t border-slate-800 pt-2.5">
+                        <span>MOY: <strong class="text-slate-200">${avg}</strong></span>
+                        <span>DER: <strong class="${p.lastTurn === 'BUST' ? 'text-red-400' : 'text-slate-200'}">${p.lastTurn !== null ? p.lastTurn : '-'}</strong></span>
+                        <span>${isSolo ? 'FLÈCH' : 'VOL'}: <strong class="text-slate-200">${isSolo ? p.dartsThrown : p.turns}</strong></span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            const activePlayer = state.players[state.activePlayerIndex];
+            document.getElementById('active-player-x01-label').textContent = activePlayer.name;
+            updateDartDots('x01', state.dartsInTurn.length);
+
+            for (let i = 0; i < 3; i++) {
+                const slot = document.getElementById(`dart-slot-${i}`);
+                if (state.dartsInTurn[i]) {
+                    const dart = state.dartsInTurn[i];
+                    const showParen = /^(D|T|BULL)/.test(dart.label) && String(dart.value) !== dart.label;
+                    slot.textContent = showParen ? `${dart.label} (${dart.value})` : dart.label;
+                    slot.className = 'bg-slate-900 border border-dartGreen/60 rounded-xl py-2 text-center font-black text-dartGreen text-sm';
+                } else {
+                    slot.textContent = '-';
+                    slot.className = 'bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm';
+                }
+            }
+
+            const checkoutCard = document.getElementById('checkout-banner');
+            checkoutCard.classList.toggle('hidden', !state.showCheckout);
+            if (state.showCheckout) {
+                const dartsLeft = 3 - state.dartsInTurn.length;
+                const banner = document.getElementById('checkout-suggestion');
+                const badge = document.getElementById('checkout-darts-left');
+                badge.textContent = `${dartsLeft} flèche${dartsLeft > 1 ? 's' : ''}`;
+
+                if (activePlayer.score > 170 || activePlayer.score < 2) {
+                    banner.textContent = activePlayer.score <= 170 ? 'Aucune sortie' : 'En attente (≤ 170)';
+                    banner.className = 'text-lg sm:text-xl font-black text-slate-300 mt-0.5';
+                } else if (BOGEY_NUMBERS.has(activePlayer.score)) {
+                    banner.textContent = `Bogey number (${activePlayer.score} impossible)`;
+                    banner.className = 'text-lg sm:text-xl font-black text-red-400 mt-0.5';
+                } else {
+                    const suggestion = CHECKOUT_TABLE[activePlayer.score] || 'Finir sur un double';
+                    banner.textContent = suggestion;
+                    banner.className = 'text-lg sm:text-xl font-black text-amber-300 mt-0.5';
+                }
+            }
+
+            const hist = document.getElementById('history-x01');
+            if (state.historyLogX01.length === 0) {
+                hist.innerHTML = '<div class="text-slate-500 text-xs italic">Aucune volée enregistrée.</div>';
+            } else {
+                hist.innerHTML = state.historyLogX01.slice(0, 12).map(h => `
+                    <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-900/60 border border-slate-800/80 gap-2">
+                        <span class="font-bold text-slate-300 shrink-0">${h.player}</span>
+                        <span class="text-xs text-slate-400 truncate">${h.label}</span>
+                        <span class="font-black shrink-0 ${h.isBust ? 'text-red-400' : 'text-dartGreen'}">${h.isBust ? 'BUST' : h.total}</span>
+                        <span class="text-xs text-slate-500 shrink-0">reste ${h.left}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Logique Cricket
+        function setCricketMultiplier(mult) {
+            state.cricketMultiplier = mult === 2 || mult === 3 ? mult : 1;
+            [2, 3].forEach(m => {
+                const btn = document.getElementById(`mult-${m}`);
+                if (!btn) return;
+                btn.className = m === state.cricketMultiplier
+                    ? 'dart-btn py-3 rounded-xl font-black text-sm border-2 border-dartGreen bg-dartGreen/20 text-dartGreen transition'
+                    : 'dart-btn py-3 rounded-xl font-black text-sm border-2 border-slate-700 bg-slate-800 text-slate-300 transition';
+            });
+        }
+
+        function toggleCricketMultiplier(mult) {
+            playClickSound();
+            setCricketMultiplier(state.cricketMultiplier === mult ? 1 : mult);
+        }
+
+        function hitCricketTarget(target, forcedHits = null) {
+            pushUndoState();
+            const player = state.players[state.activePlayerIndex];
+            const isSolo = state.players.length === 1;
+            let justClosed = false;
+            let hitLabel = '0';
+            let hits = 0;
+
+            player.dartsThrown += 1;
+
+            if (target !== 0) {
+                hits = forcedHits !== null ? forcedHits : state.cricketMultiplier;
+                hitLabel = target === 25
+                    ? (hits === 2 ? 'BULL' : '25')
+                    : (hits === 3 ? `T${target}` : hits === 2 ? `D${target}` : `${target}`);
+
+                const currentMarks = player.marks[target];
+                const neededToClose = Math.max(0, 3 - currentMarks);
+                const overflowHits = Math.max(0, hits - neededToClose);
+
+                player.marks[target] = Math.min(3, currentMarks + hits);
+                if (currentMarks < 3 && player.marks[target] >= 3) {
+                    justClosed = true;
+                }
+
+                const othersAllClosed = state.players.every((p, idx) => idx === state.activePlayerIndex || p.marks[target] >= 3);
+                if (overflowHits > 0 && !othersAllClosed) {
+                    player.score += overflowHits * target;
+                }
+            }
+
+            state.dartsInTurn.push({ label: hitLabel, target, hits });
+            state.lastFlashedCricketTarget = target !== 0 ? target : null;
+            setCricketMultiplier(1);
+
+            const allClosed = CRICKET_TARGETS.every(t => player.marks[t] >= 3);
+            const maxScore = Math.max(...state.players.map(p => p.score));
+            if (allClosed && player.score >= maxScore) {
+                player.turns += 1;
+                renderCricket();
+                let statsText = `Toutes les cibles fermées avec ${player.score} points (${player.dartsThrown} fléchettes) !`;
+                if (isSolo) {
+                    const isNewRecord = saveSoloRecordIfBetter(player.dartsThrown, player.turns);
+                    statsText += isNewRecord ? ' • Nouveau record Solo !' : '';
+                }
+                triggerVictory(player, statsText, isSolo);
+                return;
+            }
+
+            const isTripleVolley = state.dartsInTurn.length === 3 && state.dartsInTurn.every(d => d.target !== 0 && d.hits === 3);
+
+            if (justClosed) {
+                playChimeSound();
+                const targetName = target === 25 ? 'le Bull' : 'le ' + target;
+                const closeSub = secureRandomInt(100) < 50 ? pickPun('close') : `${player.name} a fermé ${targetName}`;
+                showFlashBanner('CIBLE FERMÉE !', closeSub, 'green');
+            } else if (isTripleVolley) {
+                play180Sound();
+                showFlashBanner('VOLÉE 3× !', `Précision maximale de ${player.name} !`, 'gold');
+            } else if (target === 0) {
+                playBustSound();
+                triggerShake('cricket-keypad-section');
+                if (secureRandomInt(100) < 35) showToast(pickPun('miss'), 'info');
+            } else if (hits === 3) {
+                playChimeSound();
+            } else {
+                playClickSound();
+            }
+
+            if (state.dartsInTurn.length >= 3) {
+                player.turns += 1;
+                state.dartsInTurn = [];
+                state.activePlayerIndex = (state.activePlayerIndex + 1) % state.players.length;
+            }
+
+            renderCricket();
+            scheduleBotTurnIfNeeded();
+        }
+
+        function getCricketMarkSVG(count) {
+            if (count === 0) return '<span class="text-slate-700 font-bold">-</span>';
+            if (count === 1) return `<svg class="w-8 h-8 mx-auto text-amber-400" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none"><line x1="6" y1="18" x2="18" y2="6" stroke-linecap="round"/></svg>`;
+            if (count === 2) return `<svg class="w-8 h-8 mx-auto text-amber-400" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none"><line x1="6" y1="18" x2="18" y2="6" stroke-linecap="round"/><line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"/></svg>`;
+            return `<svg class="w-8 h-8 mx-auto text-dartGreen" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none"><circle cx="12" cy="12" r="8"/><line x1="7.5" y1="16.5" x2="16.5" y2="7.5" stroke-linecap="round"/><line x1="7.5" y1="7.5" x2="16.5" y2="16.5" stroke-linecap="round"/></svg>`;
+        }
+
+        function renderCricket() {
+            const thead = document.getElementById('cricket-table-head');
+            const tbody = document.getElementById('cricket-table-body');
+
+            thead.innerHTML = `
+                <tr class="border-b border-slate-800 bg-slate-900/70">
+                    <th class="p-3 text-xs uppercase tracking-wider text-slate-400 font-bold w-24">Cible</th>
+                    ${state.players.map((p, idx) => {
+                        const isActive = idx === state.activePlayerIndex;
+                        return `
+                            <th class="p-3 transition ${isActive ? 'bg-dartGreen/15 border-b-2 border-dartGreen' : ''}">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    <span class="text-sm font-black truncate ${isActive ? 'text-dartGreen' : 'text-slate-200'}">${p.name}</span>
+                                    ${isActive ? '<span class="w-2.5 h-2.5 rounded-full bg-dartGreen animate-pulse shrink-0"></span>' : ''}
+                                </div>
+                                <div class="text-2xl font-black text-white mt-0.5">${p.score}</div>
+                            </th>
+                        `;
+                    }).join('')}
+                </tr>
+            `;
+
+            tbody.innerHTML = CRICKET_TARGETS.map(target => {
+                const allClosed = state.players.every(p => p.marks[target] >= 3);
+                const isFlashed = state.lastFlashedCricketTarget === target;
+                const labelHTML = target === 25
+                    ? `<div class="flex items-center justify-center gap-1.5">${SVG_DEMI_BULL}<span>Bull</span></div>`
+                    : `${target}`;
+                return `
+                    <tr class="border-b border-slate-800/70 ${allClosed ? 'opacity-40 bg-slate-900/40' : ''} ${isFlashed ? 'cricket-row-flash' : ''}">
+                        <td class="p-3 font-black text-lg ${target === 25 ? 'text-red-400' : 'text-slate-200'}">${labelHTML}</td>
+                        ${state.players.map((p, idx) => {
+                            const isActive = idx === state.activePlayerIndex;
+                            return `<td class="p-2.5 ${isActive ? 'bg-dartGreen/5' : ''}">${getCricketMarkSVG(p.marks[target])}</td>`;
+                        }).join('')}
+                    </tr>
+                `;
+            }).join('');
+
+            state.lastFlashedCricketTarget = null;
+
+            document.getElementById('cricket-active-player').textContent = state.players[state.activePlayerIndex].name;
+            updateDartDots('cricket', state.dartsInTurn.length);
+
+            for (let i = 0; i < 3; i++) {
+                const slot = document.getElementById(`cricket-slot-${i}`);
+                if (state.dartsInTurn[i]) {
+                    slot.textContent = state.dartsInTurn[i].label;
+                    slot.className = 'bg-slate-900 border border-dartGreen/60 rounded-xl py-2 text-center font-black text-dartGreen text-sm';
+                } else {
+                    slot.textContent = '-';
+                    slot.className = 'bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm';
+                }
+            }
+        }
+
+        function hydrateStaticIcons() {
+            document.querySelectorAll('.svg-icon-25').forEach(el => { el.innerHTML = SVG_DEMI_BULL; });
+            document.querySelectorAll('.svg-icon-bull').forEach(el => { el.innerHTML = SVG_BULL_50; });
+        }
+
+        window.onload = () => {
+            hydrateStaticIcons();
+            document.getElementById('solo-name-input').value = state.soloName;
+            selectFormat('solo');
+        };
+    </script>
+</body>
+</html>
