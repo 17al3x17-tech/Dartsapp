@@ -159,7 +159,6 @@
                 <div class="grid grid-cols-2 gap-2.5">
                     <button id="format-btn-solo" onclick="selectFormat('solo', true)" class="dart-btn p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-500/15 text-left transition">
                         <div class="text-base font-black text-amber-300">Solo</div>
-                        <div class="text-[11px] text-slate-300 mt-0.5">Record</div>
                     </button>
                     <button id="format-btn-multi" onclick="selectFormat('multi', true)" class="dart-btn p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-800/50 text-left transition">
                         <div class="text-base font-black text-white">Multijoueurs</div>
@@ -227,8 +226,8 @@
                 <!-- Finir en simple (Double Out actif par défaut) -->
                 <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center justify-between gap-3">
                     <div>
-                        <div class="font-bold text-sm sm:text-base">Finir en simple (Straight Out)</div>
-                        <div class="text-xs text-slate-400">Double Out actif par défaut — cocher pour finir sur n'importe quelle flèche</div>
+                        <div class="font-bold text-sm sm:text-base">Finir en simple ( Straight Out )</div>
+                        <div class="text-xs text-slate-400">Cocher pour finir sur n'importe quelle flèche</div>
                     </div>
                     <button id="toggle-straight-out" onclick="toggleStraightOut()" class="w-14 h-8 rounded-full bg-slate-700 p-1 transition-colors flex items-center justify-start shrink-0">
                         <div class="w-6 h-6 rounded-full bg-white shadow-md"></div>
@@ -496,6 +495,7 @@
             miss: [
                 'Le mur a apprécié l’hommage.',
                 'La cible était timide sur ce coup.',
+                'T NUL !!!',
                 'Option « jardinage » activée.',
                 'Pas de panique, c’était un tir de reconnaissance.'
             ],
@@ -507,6 +507,7 @@
             close: [
                 'Rideau, c’est bouclé !',
                 'Affaire classée, dossier fermé.',
+                'Game Shot and the match ! ',
                 'C’est plié comme une flèche dans le mille.'
             ],
             wheel: [
@@ -516,6 +517,7 @@
             ],
             victory: [
                 'On range les crayons, c’est gagné !',
+                'Game Shot and the match !',
                 'Contrat rempli, la cible peut souffler.',
                 'Dernier mot : double, net et sans bavure.'
             ]
