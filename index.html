@@ -97,7 +97,7 @@
     </div>
 
     <!-- Notifications toast -->
-    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[92%] max-w-md"></div>
+    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2.5 pointer-events-none w-[94%] max-w-lg"></div>
 
     <!-- Header -->
     <header class="w-full bg-dartCard/85 backdrop-blur-md border-b border-dartBorder px-4 py-3 flex items-center justify-between sticky top-0 z-30">
@@ -159,6 +159,7 @@
                 <div class="grid grid-cols-2 gap-2.5">
                     <button id="format-btn-solo" onclick="selectFormat('solo', true)" class="dart-btn p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-500/15 text-left transition">
                         <div class="text-base font-black text-amber-300">Solo</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">Record</div>
                     </button>
                     <button id="format-btn-multi" onclick="selectFormat('multi', true)" class="dart-btn p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-800/50 text-left transition">
                         <div class="text-base font-black text-white">Multijoueurs</div>
@@ -226,8 +227,8 @@
                 <!-- Finir en simple (Double Out actif par défaut) -->
                 <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center justify-between gap-3">
                     <div>
-                        <div class="font-bold text-sm sm:text-base">Finir en simple ( Straight Out )</div>
-                        <div class="text-xs text-slate-400">Cocher pour finir sur n'importe quelle flèche</div>
+                        <div class="font-bold text-sm sm:text-base">Finir en simple (Straight Out)</div>
+                        <div class="text-xs text-slate-400">Double Out actif par défaut — cocher pour finir sur n'importe quelle case</div>
                     </div>
                     <button id="toggle-straight-out" onclick="toggleStraightOut()" class="w-14 h-8 rounded-full bg-slate-700 p-1 transition-colors flex items-center justify-start shrink-0">
                         <div class="w-6 h-6 rounded-full bg-white shadow-md"></div>
@@ -490,14 +491,15 @@
                 'Trop gourmand, la cible a dit stop !',
                 'Le compteur a pris la grosse tête.',
                 'Marche arrière toute, on remballe !',
-                'C’était un peu trop d’ambition pour ce tour.'
+                'C’était un peu trop d’ambition pour ce tour.',
+                'T NUL !!!'
             ],
             miss: [
                 'Le mur a apprécié l’hommage.',
                 'La cible était timide sur ce coup.',
-                'T NUL !!!',
                 'Option « jardinage » activée.',
-                'Pas de panique, c’était un tir de reconnaissance.'
+                'Pas de panique, c’était un tir de reconnaissance.',
+                'T NUL !!!'
             ],
             ton180: [
                 'Le carton plein, sans même un pli !',
@@ -507,7 +509,6 @@
             close: [
                 'Rideau, c’est bouclé !',
                 'Affaire classée, dossier fermé.',
-                'Game Shot and the match ! ',
                 'C’est plié comme une flèche dans le mille.'
             ],
             wheel: [
@@ -516,8 +517,8 @@
                 'Tirage validé sans arbitrage vidéo.'
             ],
             victory: [
-                'On range les crayons, c’est gagné !',
                 'Game Shot and the match !',
+                'On range les crayons, c’est gagné !',
                 'Contrat rempli, la cible peut souffler.',
                 'Dernier mot : double, net et sans bavure.'
             ]
@@ -642,20 +643,22 @@
             const subEl = document.getElementById('flash-subtitle');
 
             const styles = {
-                gold:  'bg-amber-950/90 border-amber-400 text-amber-300 shadow-amber-500/40',
-                red:   'bg-red-950/90 border-red-500 text-red-200 shadow-red-500/40',
-                green: 'bg-emerald-950/90 border-emerald-400 text-emerald-200 shadow-emerald-500/40'
+                gold:  'bg-amber-950/95 border-amber-400 text-amber-300 shadow-amber-500/40',
+                red:   'bg-red-950/95 border-red-500 text-red-200 shadow-red-500/40',
+                green: 'bg-emerald-950/95 border-emerald-400 text-emerald-200 shadow-emerald-500/40'
             };
 
             titleEl.textContent = title;
             subEl.textContent = subtitle;
-            banner.className = `fixed top-1/2 left-1/2 px-8 py-5 rounded-3xl border-4 shadow-2xl text-center backdrop-blur-md flash-banner-anim ${styles[style] || styles.gold}`;
+            titleEl.className = 'text-4xl sm:text-6xl font-black tracking-tight';
+            subEl.className = 'text-base sm:text-xl font-bold mt-2 opacity-95 leading-snug';
+            banner.className = `fixed top-1/2 left-1/2 px-9 py-6 rounded-3xl border-4 shadow-2xl text-center backdrop-blur-md flash-banner-anim max-w-[92vw] ${styles[style] || styles.gold}`;
             overlay.classList.remove('hidden');
 
             if (flashTimeout) clearTimeout(flashTimeout);
             flashTimeout = setTimeout(() => {
                 overlay.classList.add('hidden');
-            }, 1450);
+            }, 1750);
         }
 
         function triggerShake(elementId) {
@@ -1139,15 +1142,15 @@
             const container = document.getElementById('toast-container');
             if (!container) return;
             const palette = {
-                info: 'bg-slate-800 border-slate-600 text-white',
-                warning: 'bg-amber-950/95 border-amber-500 text-amber-200',
-                error: 'bg-red-950/95 border-red-500 text-red-200'
+                info: 'bg-slate-800/95 border-slate-500 text-white',
+                warning: 'bg-amber-950/95 border-amber-400 text-amber-100',
+                error: 'bg-red-950/95 border-red-500 text-red-100'
             };
             const toast = document.createElement('div');
-            toast.className = `px-4 py-3 rounded-2xl border text-sm font-bold text-center shadow-xl fade-in ${palette[type] || palette.info}`;
+            toast.className = `px-5 py-4 rounded-2xl border-2 text-base sm:text-lg font-extrabold text-center shadow-2xl fade-in leading-snug ${palette[type] || palette.info}`;
             toast.textContent = message;
             container.appendChild(toast);
-            setTimeout(() => toast.remove(), 1900);
+            setTimeout(() => toast.remove(), 2500);
         }
 
         // Cible de fléchettes de tirage au sort (secteurs répartis entre les joueurs actifs)
@@ -1602,12 +1605,16 @@
                     play180Sound();
                     const sub180 = secureRandomInt(100) < 60 ? pickPun('ton180') : `Énorme volée de ${player.name} !`;
                     showFlashBanner('180 !', sub180, 'gold');
-                } else if (turnTotal >= 100) {
-                    playChimeSound();
-                } else if (turnTotal === 0 && secureRandomInt(100) < 35) {
-                    showToast(pickPun('miss'), 'info');
+                } else if (turnTotal === 0) {
                     playBustSound();
                     triggerShake('x01-keypad-section');
+                    if (secureRandomInt(100) < 35) showToast(pickPun('miss'), 'info');
+                } else if (value === 50 || label === 'BULL') {
+                    playBull50Sound();
+                } else if (value === 25) {
+                    playBull25Sound();
+                } else if (turnTotal >= 100) {
+                    playChimeSound();
                 } else {
                     playClickSound();
                 }
