@@ -133,8 +133,7 @@
     <main id="screen-setup" class="flex-1 w-full max-w-2xl mx-auto p-4 sm:p-6 flex flex-col justify-center fade-in">
         <div class="bg-dartCard border border-dartBorder rounded-3xl p-5 sm:p-8 shadow-2xl">
             <h1 class="text-2xl sm:text-3xl font-black text-center mb-1">Nouvelle Partie</h1>
-            
-        
+
             <!-- Choix du mode de jeu -->
             <div class="mb-5">
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Mode de jeu</label>
@@ -158,11 +157,11 @@
             <div class="mb-5">
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Format</label>
                 <div class="grid grid-cols-2 gap-2.5">
-                    <button id="format-btn-solo" onclick="selectFormat('solo')" class="dart-btn p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-500/15 text-left transition">
+                    <button id="format-btn-solo" onclick="selectFormat('solo', true)" class="dart-btn p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-500/15 text-left transition">
                         <div class="text-base font-black text-amber-300">Solo</div>
                         <div class="text-[11px] text-slate-300 mt-0.5">Record</div>
                     </button>
-                    <button id="format-btn-multi" onclick="selectFormat('multi')" class="dart-btn p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-800/50 text-left transition">
+                    <button id="format-btn-multi" onclick="selectFormat('multi', true)" class="dart-btn p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-800/50 text-left transition">
                         <div class="text-base font-black text-white">Multijoueurs</div>
                         <div class="text-[11px] text-slate-300 mt-0.5">2 à 4 joueurs</div>
                     </button>
@@ -215,16 +214,6 @@
 
             <!-- Options indépendantes (501 / 301) -->
             <div id="options-x01" class="mb-6 flex flex-col gap-2.5">
-                <!-- Finir sur un double -->
-                <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center justify-between gap-3">
-                    <div>
-                        <div class="font-bold text-sm sm:text-base">Finir sur un double (Double Out)</div>
-                        <div class="text-xs text-slate-400">Obligation de terminer sur un double ou un Bull 50</div>
-                    </div>
-                    <button id="toggle-double-out" onclick="toggleDoubleOut()" class="w-14 h-8 rounded-full bg-dartGreen p-1 transition-colors flex items-center justify-end shrink-0">
-                        <div class="w-6 h-6 rounded-full bg-white shadow-md"></div>
-                    </button>
-                </div>
                 <!-- Suggestions de checkout -->
                 <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center justify-between gap-3">
                     <div>
@@ -232,6 +221,16 @@
                         <div class="text-xs text-slate-400">Affiche la meilleure combinaison</div>
                     </div>
                     <button id="toggle-checkout" onclick="toggleCheckoutSuggestions()" class="w-14 h-8 rounded-full bg-dartGreen p-1 transition-colors flex items-center justify-end shrink-0">
+                        <div class="w-6 h-6 rounded-full bg-white shadow-md"></div>
+                    </button>
+                </div>
+                <!-- Finir en simple (Double Out actif par défaut) -->
+                <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-sm sm:text-base">Finir en simple (Straight Out)</div>
+                        <div class="text-xs text-slate-400">Double Out actif par défaut — cocher pour finir sur n'importe quelle flèche</div>
+                    </div>
+                    <button id="toggle-straight-out" onclick="toggleStraightOut()" class="w-14 h-8 rounded-full bg-slate-700 p-1 transition-colors flex items-center justify-start shrink-0">
                         <div class="w-6 h-6 rounded-full bg-white shadow-md"></div>
                     </button>
                 </div>
@@ -531,6 +530,7 @@
         // Audio Web Audio API (100% hors ligne)
         let soundEnabled = true;
         let audioCtx = null;
+        let audioUnlocked = false;
 
         function getAudioCtx() {
             try {
@@ -544,6 +544,29 @@
             } catch (e) {}
             return audioCtx;
         }
+
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                if (ctx.state === 'suspended') {
+                    ctx.resume().catch(() => {});
+                }
+                // Amorçage silencieux recommandé pour Safari iOS / iPadOS
+                const buffer = ctx.createBuffer(1, 1, 22050);
+                const source = ctx.createBufferSource();
+                source.buffer = buffer;
+                source.connect(ctx.destination);
+                source.start(0);
+                audioUnlocked = true;
+            } catch (e) {}
+        }
+
+        // Déverrouille l'audio dès la première interaction tactile ou clic sur iOS/iPadOS
+        ['touchstart', 'pointerdown', 'click'].forEach(evt => {
+            document.addEventListener(evt, unlockAudio, { once: true, passive: true });
+        });
 
         function toggleSound() {
             soundEnabled = !soundEnabled;
@@ -571,6 +594,17 @@
         }
 
         function playClickSound() { playTone(620, 'triangle', 0.06, 0, 0.09); }
+        function playBull25Sound() {
+            // Double bip chaleureux pour le 25 (demi-bull)
+            playTone(587.33, 'sine', 0.11, 0, 0.13);
+            playTone(783.99, 'sine', 0.18, 0.07, 0.14);
+        }
+        function playBull50Sound() {
+            // Arpège brillant et distinctif pour le BULL 50
+            playTone(783.99, 'triangle', 0.1, 0, 0.14);
+            playTone(987.77, 'triangle', 0.12, 0.06, 0.15);
+            playTone(1174.66, 'sine', 0.24, 0.12, 0.16);
+        }
         function playChimeSound() {
             playTone(523.25, 'sine', 0.16, 0, 0.12);
             playTone(659.25, 'sine', 0.18, 0.08, 0.12);
@@ -832,6 +866,14 @@
             updateSoloRecordHint();
         }
 
+        function toggleStraightOut() {
+            playClickSound();
+            state.doubleOut = !state.doubleOut;
+            const straightOut = !state.doubleOut;
+            syncToggleButton('toggle-straight-out', straightOut);
+            updateSoloRecordHint();
+        }
+
         function toggleCheckoutSuggestions() {
             playClickSound();
             state.showCheckout = !state.showCheckout;
@@ -846,8 +888,8 @@
             if (card) card.classList.toggle('hidden', !state.showHistory);
             if (btn) btn.textContent = state.showHistory ? "Masquer l'historique" : "Afficher l'historique";
         }
-
-        function selectFormat(format) {
+        function selectFormat(format, withSound = false) {
+            if (withSound) playClickSound();
             state.format = format === 'multi' ? 'multi' : 'solo';
             const isSolo = state.format === 'solo';
 
@@ -867,15 +909,11 @@
             document.getElementById('solo-setup-panel').classList.toggle('hidden', !isSolo);
             document.getElementById('multi-setup-panel').classList.toggle('hidden', isSolo);
 
-            const subtitle = document.getElementById('setup-subtitle');
             const launchBtn = document.getElementById('btn-launch-game');
             if (isSolo) {
-                const name = (state.soloName || '').trim() || 'Philippe';
-                if (subtitle) subtitle.textContent = state.includeBot ? `Mode Solo vs Ordi — ${name}` : `Mode Solo actif — ${name}`;
                 if (launchBtn) launchBtn.textContent = state.includeBot ? 'LANCER SOLO VS ORDI' : 'LANCER LA PARTIE SOLO';
                 updateSoloRecordHint();
             } else {
-                if (subtitle) subtitle.textContent = 'Mode Multijoueurs — choisissez vos joueurs et le départ';
                 if (launchBtn) launchBtn.textContent = 'LANCER LA PARTIE MULTI';
                 renderPlayerInputs();
             }
@@ -1566,16 +1604,26 @@
                     playChimeSound();
                 } else if (turnTotal === 0 && secureRandomInt(100) < 35) {
                     showToast(pickPun('miss'), 'info');
-                    playClickSound();
+                    playBustSound();
+                    triggerShake('x01-keypad-section');
                 } else {
                     playClickSound();
                 }
                 finishX01Turn();
             } else {
-                if (value === 0 && secureRandomInt(100) < 30) {
-                    showToast(pickPun('miss'), 'info');
+                if (value === 0) {
+                    playBustSound();
+                    triggerShake('x01-keypad-section');
+                    if (secureRandomInt(100) < 30) {
+                        showToast(pickPun('miss'), 'info');
+                    }
+                } else if (value === 50 || label === 'BULL') {
+                    playBull50Sound();
+                } else if (value === 25) {
+                    playBull25Sound();
+                } else {
+                    playClickSound();
                 }
-                playClickSound();
                 renderX01();
             }
         }
@@ -1773,6 +1821,10 @@
                 playBustSound();
                 triggerShake('cricket-keypad-section');
                 if (secureRandomInt(100) < 35) showToast(pickPun('miss'), 'info');
+            } else if (target === 25 && hits === 2) {
+                playBull50Sound();
+            } else if (target === 25 && hits === 1) {
+                playBull25Sound();
             } else if (hits === 3) {
                 playChimeSound();
             } else {
