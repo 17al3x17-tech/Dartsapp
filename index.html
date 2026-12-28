@@ -107,7 +107,7 @@
                 <circle cx="12" cy="12" r="6"/>
                 <circle cx="12" cy="12" r="2" fill="currentColor"/>
             </svg>
-            <span class="font-extrabold tracking-tight text-lg sm:text-xl">DARTS <span class="text-dartGreen">PRO</span></span>
+            <span class="font-extrabold tracking-tight text-lg sm:text-xl">DARTS <span class="text-dartRed">TRAINING PRO</span></span>
         </div>
         <div class="flex items-center gap-2">
             <button id="btn-sound" onclick="toggleSound()" title="Activer/Désactiver les sons" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-dartGreen transition active:scale-95">
@@ -159,7 +159,7 @@
                 <div class="grid grid-cols-2 gap-2.5">
                     <button id="format-btn-solo" onclick="selectFormat('solo', true)" class="dart-btn p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-500/15 text-left transition">
                         <div class="text-base font-black text-amber-300">Solo</div>
-                        <div class="text-[11px] text-slate-300 mt-0.5">Record</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">Échauffement</div>
                     </button>
                     <button id="format-btn-multi" onclick="selectFormat('multi', true)" class="dart-btn p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-800/50 text-left transition">
                         <div class="text-base font-black text-white">Multijoueurs</div>
@@ -228,7 +228,7 @@
                 <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center justify-between gap-3">
                     <div>
                         <div class="font-bold text-sm sm:text-base">Finir en simple (Straight Out)</div>
-                        <div class="text-xs text-slate-400">Double Out actif par défaut — cocher pour finir sur n'importe quelle case</div>
+                        <div class="text-xs text-slate-400">Permet de finir sans double</div>
                     </div>
                     <button id="toggle-straight-out" onclick="toggleStraightOut()" class="w-14 h-8 rounded-full bg-slate-700 p-1 transition-colors flex items-center justify-start shrink-0">
                         <div class="w-6 h-6 rounded-full bg-white shadow-md"></div>
@@ -404,6 +404,7 @@
         <div class="bg-dartCard border-2 border-dartGreen rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl">
             <div id="victory-kicker" class="text-xs font-bold uppercase tracking-widest text-dartGreen mb-1">Victoire !</div>
             <h2 id="winner-name" class="text-3xl sm:text-4xl font-black text-white mb-2">Philippe</h2>
+            <p id="winner-pun" class="text-base sm:text-lg font-extrabold text-amber-300 mb-2"></p>
             <p id="winner-stats" class="text-slate-400 text-sm mb-6"></p>
             <div class="flex flex-col gap-2.5">
                 <button onclick="rematch()" class="dart-btn w-full py-3.5 rounded-2xl bg-dartGreen hover:bg-emerald-400 text-slate-950 font-black text-base transition">REJOUER</button>
@@ -509,6 +510,7 @@
             close: [
                 'Rideau, c’est bouclé !',
                 'Affaire classée, dossier fermé.',
+                'Game Shot and the match !',
                 'C’est plié comme une flèche dans le mille.'
             ],
             wheel: [
@@ -1483,8 +1485,13 @@
             startConfetti();
             document.getElementById('victory-kicker').textContent = isSolo ? 'Manche terminée !' : 'Victoire !';
             document.getElementById('winner-name').textContent = player.name;
-            const pun = secureRandomInt(100) < 60 ? ` — ${pickPun('victory')}` : '';
-            document.getElementById('winner-stats').textContent = statsText + pun;
+            const punEl = document.getElementById('winner-pun');
+            const pun = secureRandomInt(100) < 75 ? pickPun('victory') : '';
+            if (punEl) {
+                punEl.textContent = pun;
+                punEl.classList.toggle('hidden', !pun);
+            }
+            document.getElementById('winner-stats').textContent = statsText;
             document.getElementById('modal-victory').classList.remove('hidden');
         }
 
