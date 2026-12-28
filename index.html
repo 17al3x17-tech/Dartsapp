@@ -379,7 +379,7 @@
                 <button id="mult-3" onclick="toggleCricketMultiplier(3)" class="dart-btn py-3 rounded-xl font-black text-sm border-2 border-slate-700 bg-slate-800 text-slate-300 transition">TRIPLE ×3</button>
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5 flex-1">
+            <div class="grid grid-cols-2 gap-2.5">
                 <button onclick="hitCricketTarget(20)" class="dart-btn h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-2xl font-black transition">20</button>
                 <button onclick="hitCricketTarget(19)" class="dart-btn h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-2xl font-black transition">19</button>
                 <button onclick="hitCricketTarget(18)" class="dart-btn h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-2xl font-black transition">18</button>
@@ -1842,10 +1842,10 @@
                     ${state.players.map((p, idx) => {
                         const isActive = idx === state.activePlayerIndex;
                         return `
-                            <th class="p-3 transition ${isActive ? 'bg-dartGreen/15 border-b-2 border-dartGreen' : ''}">
+                            <th class="p-3 transition ${isActive ? 'border-b-2 border-dartAmber' : ''}">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    <span class="text-sm font-black truncate ${isActive ? 'text-dartGreen' : 'text-slate-200'}">${p.name}</span>
-                                    ${isActive ? '<span class="w-2.5 h-2.5 rounded-full bg-dartGreen animate-pulse shrink-0"></span>' : ''}
+                                    <span class="text-sm font-black truncate ${isActive ? 'text-dartAmber' : 'text-slate-200'}">${p.name}</span>
+                                    ${isActive ? '<span class="w-2.5 h-2.5 rounded-full bg-dartAmber animate-pulse shrink-0"></span>' : ''}
                                 </div>
                                 <div class="text-2xl font-black text-white mt-0.5">${p.score}</div>
                             </th>
