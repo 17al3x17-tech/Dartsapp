@@ -20,7 +20,7 @@
                         dartBg: '#0b1120',
                         dartCard: '#131d33',
                         dartBorder: '#1e293b',
-                        dartGreen: '#10b981',
+                        dartGreen: '#ef4444',
                         dartRed: '#ef4444',
                         dartAmber: '#f59e0b',
                     }
@@ -50,8 +50,8 @@
             to { opacity: 1; transform: translateY(0); }
         }
         .active-player-glow {
-            box-shadow: 0 0 22px rgba(16, 185, 129, 0.28);
-            border-color: #10b981 !important;
+            box-shadow: 0 0 22px rgba(239, 68, 68, 0.30);
+            border-color: #ef4444 !important;
         }
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
@@ -72,7 +72,7 @@
             animation: flashPop 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         @keyframes rowHighlight {
-            0% { background-color: rgba(16, 185, 129, 0.38); }
+            0% { background-color: rgba(239, 68, 68, 0.38); }
             100% { background-color: transparent; }
         }
         .cricket-row-flash {
@@ -107,7 +107,8 @@
                 <circle cx="12" cy="12" r="6"/>
                 <circle cx="12" cy="12" r="2" fill="currentColor"/>
             </svg>
-            <span class="font-extrabold tracking-tight text-lg sm:text-xl">DARTS <span class="text-dartRed">TRAINING PRO</span></span>
+            <span class="font-extrabold tracking-tight text-lg sm:text-xl">DARTS <span class="text-dartAmber">TRAINING&nbsp;</span>
+<span class="text-dartRed">PRO</span>
         </div>
         <div class="flex items-center gap-2">
             <button id="btn-sound" onclick="toggleSound()" title="Activer/Désactiver les sons" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-dartRed transition active:scale-95">
@@ -194,7 +195,7 @@
                 <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Joueurs actifs</label>
                     <div class="flex items-center gap-1.5 flex-wrap">
-                        <button id="toggle-p3" type="button" onclick="toggleOptionalPlayer(2)" class="dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-dartGreen/20 text-dartGreen border border-dartGreen/40 transition">+ Lucia</button>
+                        <button id="toggle-p3" type="button" onclick="toggleOptionalPlayer(2)" class="dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-dartGreen/20 text-dartWhite border border-dartGreen/40 transition">+ Lucia</button>
                         <button id="toggle-p4" type="button" onclick="toggleOptionalPlayer(3)" class="dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 transition">+ J4</button>
                     </div>
                 </div>
@@ -203,7 +204,7 @@
                 <!-- Sélecteur du joueur qui commence en premier + Roue de hasard optionnelle -->
                 <div class="mt-4 pt-3.5 border-t border-slate-800">
                     <div class="flex items-center justify-between gap-2 mb-2">
-                        <div class="text-xs font-extrabold uppercase tracking-wider text-dartGreen">Qui commence en premier ?</div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-dartWhite">Qui commence en premier ?</div>
                         <button type="button" onclick="openWheelModal()" class="dart-btn text-xs font-bold px-3 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition">
                             Roue de hasard
                         </button>
@@ -236,7 +237,7 @@
                 </div>
             </div>
 
-            <button id="btn-launch-game" onclick="startGame()" class="dart-btn w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black text-lg tracking-wide shadow-lg shadow-emerald-900/40 transition">
+            <button id="btn-launch-game" onclick="startGame()" class="dart-btn w-full py-4 rounded-2xl bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 hover:from-red-500 hover:via-rose-400 hover:to-amber-400 text-white font-black text-lg tracking-wide shadow-lg shadow-red-950/60 border border-amber-400/40 transition">
                 LANCER LA PARTIE SOLO
             </button>
         </div>
@@ -283,9 +284,9 @@
             </div>
 
             <div class="grid grid-cols-3 gap-2">
-                <div id="dart-slot-0" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm">-</div>
-                <div id="dart-slot-1" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm">-</div>
-                <div id="dart-slot-2" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm">-</div>
+                <div id="dart-slot-0" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-white text-sm">-</div>
+                <div id="dart-slot-1" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-white text-sm">-</div>
+                <div id="dart-slot-2" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-white text-sm">-</div>
             </div>
 
             <div class="grid grid-cols-2 gap-2">
@@ -314,11 +315,11 @@
                 <button onclick="throwX01Dart(3)"  class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">3</button>
                 <button onclick="throwX01Dart(2)"  class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">2</button>
                 <button onclick="throwX01Dart(1)"  class="dart-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-lg transition">1</button>
-                <button onclick="throwX01Dart(25)" id="btn-x01-25" class="dart-btn col-span-2 h-14 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-black text-base transition flex items-center justify-center gap-2">
+                <button onclick="throwX01Dart(25)" id="btn-x01-25" class="dart-btn col-span-2 h-14 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-amber-500/45 text-amber-300 font-black text-base transition flex items-center justify-center gap-2">
                     <span class="svg-icon-25"></span>
                     <span>25</span>
                 </button>
-                <button onclick="throwX01Dart(50)" class="dart-btn col-span-2 h-14 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-300 font-black text-base transition flex items-center justify-center gap-2">
+                <button onclick="throwX01Dart(50)" id="btn-x01-50" class="dart-btn col-span-2 h-14 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-red-500/45 text-red-300 font-black text-base transition flex items-center justify-center gap-2">
                     <span class="svg-icon-bull"></span>
                     <span>BULL (50)</span>
                 </button>
@@ -360,9 +361,9 @@
             </div>
 
             <div class="grid grid-cols-3 gap-2">
-                <div id="cricket-slot-0" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm">-</div>
-                <div id="cricket-slot-1" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm">-</div>
-                <div id="cricket-slot-2" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm">-</div>
+                <div id="cricket-slot-0" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-white text-sm">-</div>
+                <div id="cricket-slot-1" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-white text-sm">-</div>
+                <div id="cricket-slot-2" class="bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-white text-sm">-</div>
             </div>
 
             <div class="grid grid-cols-2 gap-2">
@@ -377,13 +378,13 @@
                 <button onclick="hitCricketTarget(17)" class="dart-btn h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-2xl font-black transition">17</button>
                 <button onclick="hitCricketTarget(16)" class="dart-btn h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-2xl font-black transition">16</button>
                 <button onclick="hitCricketTarget(15)" class="dart-btn h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-2xl font-black transition">15</button>
-                <button onclick="hitCricketTarget(25, 1)" class="dart-btn h-16 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/50 text-emerald-300 text-lg font-black transition flex items-center justify-center gap-2">
+                <button onclick="hitCricketTarget(25, 1)" class="dart-btn h-16 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/50 text-lg font-black transition flex items-center justify-center gap-2">
                     <span class="svg-icon-25"></span>
-                    <span>25</span>
+                    <span class="text-white">25</span>
                 </button>
-                <button onclick="hitCricketTarget(25, 2)" class="dart-btn h-16 rounded-2xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/50 text-red-300 text-lg font-black transition flex items-center justify-center gap-1.5">
+                <button onclick="hitCricketTarget(25, 2)" class="dart-btn h-16 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/50 text-lg font-black transition flex items-center justify-center gap-1.5">
                     <span class="svg-icon-bull"></span>
-                    <span>BULL (50)</span>
+                    <span class="text-white">BULL (50)</span>
                 </button>
             </div>
 
@@ -407,7 +408,7 @@
             <p id="winner-pun" class="text-base sm:text-lg font-extrabold text-amber-300 mb-2"></p>
             <p id="winner-stats" class="text-slate-400 text-sm mb-6"></p>
             <div class="flex flex-col gap-2.5">
-                <button onclick="rematch()" class="dart-btn w-full py-3.5 rounded-2xl bg-dartGreen hover:bg-emerald-400 text-slate-950 font-black text-base transition">REJOUER</button>
+                <button onclick="rematch()" class="dart-btn w-full py-3.5 rounded-2xl bg-dartGreen hover:bg-red-400 text-white font-black text-base transition">REJOUER</button>
                 <button onclick="returnToMenu()" class="dart-btn w-full py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">Changer de mode / joueurs</button>
             </div>
         </div>
@@ -430,15 +431,12 @@
         <div class="bg-dartCard border-2 border-amber-400/60 rounded-3xl p-6 max-w-md w-full text-center shadow-2xl">
             <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300 mb-1">Tirage au sort</div>
             <h3 class="text-xl font-black text-white mb-4">Qui commence ?</h3>
-            <!-- Légende lisible des joueurs actifs autour de la cible -->
             <div class="relative w-72 h-72 sm:w-80 sm:h-80 mx-auto mb-4 flex items-center justify-center">
-                <!-- Cible de fléchettes SVG (couleurs traditionnelles) -->
                 <svg id="dartboard-wheel-svg" viewBox="0 0 240 240" class="w-full h-full drop-shadow-[0_14px_28px_rgba(0,0,0,0.75)]">
                     <circle cx="120" cy="120" r="118" fill="#0b0f17" stroke="#d4d4d8" stroke-width="2.5"/>
                     <g id="dartboard-sectors"></g>
                     <circle cx="120" cy="120" r="24" fill="#15803d" stroke="#e5e7eb" stroke-width="1.5"/>
                     <circle cx="120" cy="120" r="10" fill="#dc2626" stroke="#e5e7eb" stroke-width="1.5"/>
-                    <!-- Fléchette qui vient se planter exactement sur le secteur sélectionné -->
                     <g id="dart-pointer-group" opacity="0" style="transition: opacity 0.18s ease-out;">
                         <line id="dart-shaft" x1="120" y1="120" x2="180" y2="60" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>
                         <line id="dart-shaft-core" x1="120" y1="120" x2="180" y2="60" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/>
@@ -451,7 +449,7 @@
             </div>
             <div id="wheel-result" class="text-sm font-black text-dartGreen min-h-[20px] mb-4">Cliquez sur Lancer</div>
             <div class="grid grid-cols-2 gap-2.5">
-                <button type="button" id="btn-spin-wheel" onclick="spinStarterWheel()" class="dart-btn py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm">Lancer</button>
+                <button type="button" id="btn-spin-wheel" onclick="spinWheel()" class="dart-btn py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm">Lancer</button>
                 <button type="button" onclick="closeWheelModal()" class="dart-btn py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">Valider</button>
             </div>
         </div>
@@ -461,22 +459,22 @@
         // Icônes SVG personnalisées
         const SVG_DEMI_BULL = `
             <svg class="w-7 h-7 shrink-0" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="50" cy="50" r="46" fill="#f0423b"/>
+                <circle cx="50" cy="50" r="46" fill="#38bdf8"/>
                 <circle cx="50" cy="50" r="35" fill="#ffffff"/>
-                <circle cx="50" cy="50" r="24" fill="#f0423b"/>
+                <circle cx="50" cy="50" r="24" fill="#38bdf8"/>
                 <circle cx="50" cy="50" r="14" fill="#ffffff"/>
-                <circle cx="50" cy="50" r="7.5" fill="#f0423b"/>
+                <circle cx="50" cy="50" r="7.5" fill="#38bdf8"/>
             </svg>
         `;
 
         const SVG_BULL_50 = `
             <svg class="w-8 h-8 shrink-0" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
                 <ellipse cx="40" cy="56" rx="28" ry="37" transform="rotate(-12 40 56)" fill="#18181b"/>
-                <ellipse cx="45" cy="54" rx="27" ry="36" transform="rotate(-12 45 54)" fill="#df5146" stroke="#18181b" stroke-width="2"/>
+                <ellipse cx="45" cy="54" rx="27" ry="36" transform="rotate(-12 45 54)" fill="#38bdf8" stroke="#18181b" stroke-width="2"/>
                 <ellipse cx="45" cy="54" rx="21" ry="28" transform="rotate(-12 45 54)" fill="#f8f5ed"/>
-                <ellipse cx="45" cy="54" rx="15" ry="20" transform="rotate(-12 45 54)" fill="#df5146"/>
+                <ellipse cx="45" cy="54" rx="15" ry="20" transform="rotate(-12 45 54)" fill="#38bdf8"/>
                 <ellipse cx="45" cy="54" rx="9" ry="12" transform="rotate(-12 45 54)" fill="#f8f5ed"/>
-                <ellipse cx="45" cy="54" rx="4.5" ry="6" transform="rotate(-12 45 54)" fill="#df5146"/>
+                <ellipse cx="45" cy="54" rx="4.5" ry="6" transform="rotate(-12 45 54)" fill="#38bdf8"/>
                 <circle cx="44" cy="55" r="2.6" fill="#facc15"/>
                 <line x1="44" y1="55" x2="55" y2="44" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
                 <path d="M53 46 L62 37 L67 42 L58 51 Z" fill="#d6c5ab" stroke="#18181b" stroke-width="1.5"/>
@@ -486,7 +484,6 @@
             </svg>
         `;
 
-        // Petits jeux de mots / easter eggs discrets
         const PUN_BANK = {
             bust: [
                 'Trop gourmand, la cible a dit stop !',
@@ -532,7 +529,6 @@
             return list[secureRandomInt(list.length)];
         }
 
-        // Audio Web Audio API (100% hors ligne)
         let soundEnabled = true;
         let audioCtx = null;
         let audioUnlocked = false;
@@ -555,10 +551,7 @@
             try {
                 const ctx = getAudioCtx();
                 if (!ctx) return;
-                if (ctx.state === 'suspended') {
-                    ctx.resume().catch(() => {});
-                }
-                // Amorçage silencieux recommandé pour Safari iOS / iPadOS
+                if (ctx.state === 'suspended') ctx.resume().catch(() => {});
                 const buffer = ctx.createBuffer(1, 1, 22050);
                 const source = ctx.createBufferSource();
                 source.buffer = buffer;
@@ -568,7 +561,6 @@
             } catch (e) {}
         }
 
-        // Déverrouille l'audio dès la première interaction tactile ou clic sur iOS/iPadOS
         ['touchstart', 'pointerdown', 'click'].forEach(evt => {
             document.addEventListener(evt, unlockAudio, { once: true, passive: true });
         });
@@ -600,12 +592,10 @@
 
         function playClickSound() { playTone(620, 'triangle', 0.06, 0, 0.09); }
         function playBull25Sound() {
-            // Double bip chaleureux pour le 25 (demi-bull)
             playTone(587.33, 'sine', 0.11, 0, 0.13);
             playTone(783.99, 'sine', 0.18, 0.07, 0.14);
         }
         function playBull50Sound() {
-            // Arpège brillant et distinctif pour le BULL 50
             playTone(783.99, 'triangle', 0.1, 0, 0.14);
             playTone(987.77, 'triangle', 0.12, 0.06, 0.15);
             playTone(1174.66, 'sine', 0.24, 0.12, 0.16);
@@ -636,7 +626,6 @@
             fanfare.forEach(n => playTone(n.f, 'triangle', n.d, n.t, 0.15));
         }
 
-        // Flash Banner & Confettis
         let flashTimeout = null;
         function showFlashBanner(title, subtitle, style = 'gold') {
             const overlay = document.getElementById('flash-overlay');
@@ -679,7 +668,7 @@
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
 
-            const colors = ['#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#ffffff'];
+            const colors = ['#ef4444', '#f59e0b', '#f43f5e', '#38bdf8', '#ffffff'];
             const pieces = Array.from({ length: 110 }, () => ({
                 x: Math.random() * canvas.width,
                 y: Math.random() * -canvas.height,
@@ -720,7 +709,6 @@
             document.getElementById('confetti-canvas').classList.add('hidden');
         }
 
-        // Données & Checkouts
         const CRICKET_TARGETS = [20, 19, 18, 17, 16, 15, 25];
         const BOGEY_NUMBERS = new Set([169, 168, 166, 165, 163, 162, 159]);
         const CHECKOUT_TABLE = {
@@ -779,7 +767,6 @@
             7: '3 • D2',            6: 'D3',                5: '1 • D2',
             4: 'D2',                3: '1 • D1',            2: 'D1'
         };
-        const X01_MODES = new Set(['501', '301']);
         const X01_START_SCORES = { 501: 501, 301: 301 };
 
         let state = {
@@ -796,11 +783,13 @@
             wheelRotation: 0,
             wheelSpinning: false,
             botTimerId: null,
-            starterIndex: 0,
+            Index: 0,
             playerNames: ['Philippe', 'Alexandre', 'Lucia', ''],
             players: [],
             activePlayerIndex: 0,
             dartsInTurn: [],
+            turnTransitionTimerId: null,
+            turnTransitionLock: false,
             x01Multiplier: 1,
             cricketMultiplier: 1,
             historyLogX01: [],
@@ -817,9 +806,7 @@
             try {
                 const raw = localStorage.getItem(getSoloRecordKey());
                 return raw ? JSON.parse(raw) : null;
-            } catch (e) {
-                return null;
-            }
+            } catch (e) { return null; }
         }
 
         function saveSoloRecordIfBetter(darts, turns) {
@@ -866,13 +853,6 @@
                 : 'w-14 h-8 rounded-full bg-slate-700 p-1 transition-colors flex items-center justify-start shrink-0';
         }
 
-        function toggleDoubleOut() {
-            playClickSound();
-            state.doubleOut = !state.doubleOut;
-            syncToggleButton('toggle-double-out', state.doubleOut);
-            updateSoloRecordHint();
-        }
-
         function toggleStraightOut() {
             playClickSound();
             state.doubleOut = !state.doubleOut;
@@ -895,6 +875,7 @@
             if (card) card.classList.toggle('hidden', !state.showHistory);
             if (btn) btn.textContent = state.showHistory ? "Masquer l'historique" : "Afficher l'historique";
         }
+
         function selectFormat(format, withSound = false) {
             if (withSound) playClickSound();
             state.format = format === 'multi' ? 'multi' : 'solo';
@@ -926,14 +907,7 @@
             }
         }
 
-        function updateSoloName(value) {
-            state.soloName = value;
-            if (state.format === 'solo') {
-                const name = (value || '').trim() || 'Philippe';
-                const subtitle = document.getElementById('setup-subtitle');
-                if (subtitle) subtitle.textContent = state.includeBot ? `Mode Solo vs Ordi — ${name}` : `Mode Solo actif — ${name}`;
-            }
-        }
+        function updateSoloName(value) { state.soloName = value; }
 
         function toggleBotOpponent() {
             playClickSound();
@@ -967,10 +941,6 @@
                     ? 'dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
                     : 'dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700';
             });
-            if (state.format === 'solo' && state.includeBot) {
-                const subtitle = document.getElementById('setup-subtitle');
-                if (subtitle) subtitle.textContent = `Mode Solo vs Ordi — ${state.soloName || 'Philippe'}`;
-            }
         }
 
         function getMultiplayerSlotIndices() {
@@ -1011,7 +981,7 @@
             if (p3Btn) {
                 p3Btn.textContent = state.includePlayer3 ? '✓ Lucia' : '+ Lucia';
                 p3Btn.className = state.includePlayer3
-                    ? 'dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-dartGreen/20 text-dartGreen border border-dartGreen/40 transition'
+                    ? 'dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-dartGreen/20 text-dartWhite border border-dartGreen/40 transition'
                     : 'dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 transition';
             }
 
@@ -1019,7 +989,7 @@
             if (p4Btn) {
                 p4Btn.textContent = state.includePlayer4 ? '✓ J4' : '+ J4';
                 p4Btn.className = state.includePlayer4
-                    ? 'dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-dartGreen/20 text-dartGreen border border-dartGreen/40 transition'
+                    ? 'dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-dartGreen/20 text-dartWhite border border-dartGreen/40 transition'
                     : 'dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 transition';
             }
 
@@ -1038,7 +1008,7 @@
                     <button type="button" onclick="state.starterIndex = ${idx}; playClickSound(); renderStarterSelector();"
                         class="dart-btn px-2.5 py-2 rounded-xl text-xs font-black truncate border transition ${
                             active
-                                ? 'bg-dartGreen/20 text-dartGreen border-dartGreen'
+                                ? 'bg-dartGreen/20 text-dartWhite border-dartGreen'
                                 : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-slate-500'
                         }">${name}</button>
                 `;
@@ -1065,6 +1035,11 @@
                 clearTimeout(state.botTimerId);
                 state.botTimerId = null;
             }
+            if (state.turnTransitionTimerId) {
+                clearTimeout(state.turnTransitionTimerId);
+                state.turnTransitionTimerId = null;
+            }
+            state.turnTransitionLock = false;
         }
 
         function initGameSession(names, starterIndex = 0, isSolo = false) {
@@ -1085,14 +1060,7 @@
                 state.players = safeNames.map(name => {
                     const marks = {};
                     CRICKET_TARGETS.forEach(t => { marks[t] = 0; });
-                    return {
-                        name,
-                        score: 0,
-                        turns: 0,
-                        dartsThrown: 0,
-                        marks,
-                        isBot: /^ordi\b/i.test(name)
-                    };
+                    return { name, score: 0, turns: 0, dartsThrown: 0, marks, isBot: /^ordi\b/i.test(name) };
                 });
                 badge.textContent = isSolo ? 'SOLO • CRICKET' : 'CRICKET';
                 showScreen('screen-cricket');
@@ -1100,20 +1068,11 @@
             } else {
                 const startScore = X01_START_SCORES[state.mode] || 501;
                 state.players = safeNames.map(name => ({
-                    name,
-                    score: startScore,
-                    turnStartScore: startScore,
-                    turns: 0,
-                    dartsThrown: 0,
-                    totalScored: 0,
-                    lastTurn: null,
-                    isBot: /^ordi\b/i.test(name)
+                    name, score: startScore, turnStartScore: startScore, turns: 0, dartsThrown: 0, totalScored: 0, lastTurn: null, isBot: /^ordi\b/i.test(name)
                 }));
                 badge.textContent = isSolo ? `SOLO • ${state.mode}` : state.mode;
                 const doubleBadge = document.getElementById('double-out-badge');
-                if (doubleBadge) {
-                    doubleBadge.textContent = state.doubleOut ? 'Double Out ACTIF' : 'Straight Out';
-                }
+                if (doubleBadge) doubleBadge.textContent = state.doubleOut ? 'Double Out ACTIF' : 'Straight Out';
                 showScreen('screen-x01');
                 renderX01();
             }
@@ -1130,10 +1089,7 @@
                     const arr = new Uint32Array(1);
                     const limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
                     let val = 0;
-                    do {
-                        window.crypto.getRandomValues(arr);
-                        val = arr[0];
-                    } while (val >= limit);
+                    do { window.crypto.getRandomValues(arr); val = arr[0]; } while (val >= limit);
                     return val % maxExclusive;
                 }
             } catch (e) {}
@@ -1155,7 +1111,6 @@
             setTimeout(() => toast.remove(), 2500);
         }
 
-        // Cible de fléchettes de tirage au sort (secteurs répartis entre les joueurs actifs)
         const ROULETTE_POCKETS = 20;
         let wheelStreakCount = 0;
         let lastWheelStarterIdx = null;
@@ -1165,25 +1120,10 @@
         function buildRouletteSlots() {
             if (rouletteSlotsCache) return rouletteSlotsCache;
             const names = getActiveMultiplayerNames();
-            // Dispatch équilibré puis mélangé aléatoirement à chaque ouverture de la modale
-            const slots = Array.from({ length: ROULETTE_POCKETS }, (_, i) => {
-                const playerIdx = i % names.length;
-                return { playerIdx, label: names[playerIdx] };
-            });
+            const slots = Array.from({ length: ROULETTE_POCKETS }, (_, i) => ({ playerIdx: i % names.length, label: names[i % names.length] }));
             for (let i = slots.length - 1; i > 0; i--) {
                 const j = secureRandomInt(i + 1);
-                const tmp = slots[i];
-                slots[i] = slots[j];
-                slots[j] = tmp;
-            }
-            // Évite d'avoir 3 cases identiques collées si possible
-            for (let i = 2; i < slots.length; i++) {
-                if (slots[i].playerIdx === slots[i - 1].playerIdx && slots[i].playerIdx === slots[i - 2].playerIdx) {
-                    const swapIdx = (i + 1 + secureRandomInt(slots.length - 1)) % slots.length;
-                    const tmp = slots[i];
-                    slots[i] = slots[swapIdx];
-                    slots[swapIdx] = tmp;
-                }
+                [slots[i], slots[j]] = [slots[j], slots[i]];
             }
             rouletteSlotsCache = slots;
             return rouletteSlotsCache;
@@ -1191,8 +1131,7 @@
 
         function getPlayerInitials(name) {
             const clean = (name || '').trim();
-            if (!clean) return 'J';
-            return clean.slice(0, 2);
+            return clean ? clean.slice(0, 2) : 'J';
         }
 
         function polarToCartesian(cx, cy, r, angleDeg) {
@@ -1206,24 +1145,15 @@
             const p3 = polarToCartesian(cx, cy, rInner, endAngle);
             const p4 = polarToCartesian(cx, cy, rInner, startAngle);
             const largeArc = endAngle - startAngle > 180 ? 1 : 0;
-            return [
-                `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
-                `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
-                `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
-                `A ${rInner} ${rInner} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
-                'Z'
-            ].join(' ');
+            return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)} A ${rInner} ${rInner} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)} Z`;
         }
 
         function positionDartAtPocket(pocketIdx, landed) {
             const group = document.getElementById('dart-pointer-group');
             if (!group) return;
-
             const sliceDeg = 360 / ROULETTE_POCKETS;
             const midAngle = pocketIdx * sliceDeg + sliceDeg / 2;
             const cx = 120, cy = 120;
-
-            // Point d'impact exact sur le secteur sélectionné (anneau simple/double)
             const hit = polarToCartesian(cx, cy, landed ? 86 : 114, midAngle);
             const tail = polarToCartesian(cx, cy, landed ? 148 : 176, midAngle + 7);
             const perp = midAngle + 90;
@@ -1234,40 +1164,20 @@
             const tipBaseB = polarToCartesian(hit.x, hit.y, 4.5, perp + 180);
             const tipNose = polarToCartesian(cx, cy, landed ? 77 : 105, midAngle);
 
-            const shaft = document.getElementById('dart-shaft');
-            const shaftCore = document.getElementById('dart-shaft-core');
-            const tip = document.getElementById('dart-tip');
-            const finA = document.getElementById('dart-fin-a');
-            const finB = document.getElementById('dart-fin-b');
-            const impact = document.getElementById('dart-impact');
-
-            if (shaft) {
-                shaft.setAttribute('x1', hit.x.toFixed(1));
-                shaft.setAttribute('y1', hit.y.toFixed(1));
-                shaft.setAttribute('x2', tail.x.toFixed(1));
-                shaft.setAttribute('y2', tail.y.toFixed(1));
-            }
-            if (shaftCore) {
-                shaftCore.setAttribute('x1', hit.x.toFixed(1));
-                shaftCore.setAttribute('y1', hit.y.toFixed(1));
-                shaftCore.setAttribute('x2', tail.x.toFixed(1));
-                shaftCore.setAttribute('y2', tail.y.toFixed(1));
-            }
-            if (tip) {
-                tip.setAttribute('points', `${tipNose.x.toFixed(1)},${tipNose.y.toFixed(1)} ${tipBaseA.x.toFixed(1)},${tipBaseA.y.toFixed(1)} ${tipBaseB.x.toFixed(1)},${tipBaseB.y.toFixed(1)}`);
-            }
-            if (finA) {
-                finA.setAttribute('points', `${tail.x.toFixed(1)},${tail.y.toFixed(1)} ${finLeft.x.toFixed(1)},${finLeft.y.toFixed(1)} ${finMid.x.toFixed(1)},${finMid.y.toFixed(1)}`);
-            }
-            if (finB) {
-                finB.setAttribute('points', `${tail.x.toFixed(1)},${tail.y.toFixed(1)} ${finRight.x.toFixed(1)},${finRight.y.toFixed(1)} ${finMid.x.toFixed(1)},${finMid.y.toFixed(1)}`);
-            }
-            if (impact) {
-                impact.setAttribute('cx', hit.x.toFixed(1));
-                impact.setAttribute('cy', hit.y.toFixed(1));
-                impact.setAttribute('r', landed ? '5.5' : '0');
-            }
-
+            document.getElementById('dart-shaft').setAttribute('x1', hit.x.toFixed(1));
+            document.getElementById('dart-shaft').setAttribute('y1', hit.y.toFixed(1));
+            document.getElementById('dart-shaft').setAttribute('x2', tail.x.toFixed(1));
+            document.getElementById('dart-shaft').setAttribute('y2', tail.y.toFixed(1));
+            document.getElementById('dart-shaft-core').setAttribute('x1', hit.x.toFixed(1));
+            document.getElementById('dart-shaft-core').setAttribute('y1', hit.y.toFixed(1));
+            document.getElementById('dart-shaft-core').setAttribute('x2', tail.x.toFixed(1));
+            document.getElementById('dart-shaft-core').setAttribute('y2', tail.y.toFixed(1));
+            document.getElementById('dart-tip').setAttribute('points', `${tipNose.x.toFixed(1)},${tipNose.y.toFixed(1)} ${tipBaseA.x.toFixed(1)},${tipBaseA.y.toFixed(1)} ${tipBaseB.x.toFixed(1)},${tipBaseB.y.toFixed(1)}`);
+            document.getElementById('dart-fin-a').setAttribute('points', `${tail.x.toFixed(1)},${tail.y.toFixed(1)} ${finLeft.x.toFixed(1)},${finLeft.y.toFixed(1)} ${finMid.x.toFixed(1)},${finMid.y.toFixed(1)}`);
+            document.getElementById('dart-fin-b').setAttribute('points', `${tail.x.toFixed(1)},${tail.y.toFixed(1)} ${finRight.x.toFixed(1)},${finRight.y.toFixed(1)} ${finMid.x.toFixed(1)},${finMid.y.toFixed(1)}`);
+            document.getElementById('dart-impact').setAttribute('cx', hit.x.toFixed(1));
+            document.getElementById('dart-impact').setAttribute('cy', hit.y.toFixed(1));
+            document.getElementById('dart-impact').setAttribute('r', landed ? '5.5' : '0');
             group.setAttribute('opacity', landed ? '1' : '0.45');
         }
 
@@ -1277,40 +1187,22 @@
             const slots = buildRouletteSlots();
             const cx = 120, cy = 120;
             const sliceDeg = 360 / slots.length;
-
             group.innerHTML = slots.map((slot, i) => {
-                const start = i * sliceDeg;
-                const end = start + sliceDeg;
-                const mid = start + sliceDeg / 2;
-                const isWinner = i === currentDartPocketIdx;
-                const isEven = i % 2 === 0;
-                // Couleurs traditionnelles : noir/crème pour les simples, rouge/vert pour doubles et triples
+                const start = i * sliceDeg, end = start + sliceDeg, mid = start + sliceDeg / 2;
+                const isWinner = i === currentDartPocketIdx, isEven = i % 2 === 0;
                 const singleFill = isEven ? '#111827' : '#f5f0e1';
                 const ringFill = isEven ? '#dc2626' : '#15803d';
                 const textFill = isEven ? '#f8fafc' : '#111827';
                 const labelPos = polarToCartesian(cx, cy, 86, mid);
-                const initials = getPlayerInitials(slot.label);
-
                 return `
                     <g>
-                        <path d="${describeSectorPath(cx, cy, 24, 114, start, end)}"
-                            fill="${singleFill}"
-                            stroke="${isWinner ? '#fde047' : '#d4d4d8'}"
-                            stroke-width="${isWinner ? '2.8' : '0.8'}" />
-                        <path d="${describeSectorPath(cx, cy, 102, 114, start, end)}"
-                            fill="${ringFill}" stroke="#e5e7eb" stroke-width="0.6" />
-                        <path d="${describeSectorPath(cx, cy, 60, 72, start, end)}"
-                            fill="${ringFill}" stroke="#e5e7eb" stroke-width="0.6" />
-                        <text x="${labelPos.x.toFixed(1)}" y="${labelPos.y.toFixed(1)}"
-                            fill="${textFill}" font-size="8.5" font-weight="900"
-                            text-anchor="middle" dominant-baseline="middle"
-                            transform="rotate(${mid.toFixed(1)} ${labelPos.x.toFixed(1)} ${labelPos.y.toFixed(1)})">
-                            ${initials}
-                        </text>
+                        <path d="${describeSectorPath(cx, cy, 24, 114, start, end)}" fill="${singleFill}" stroke="${isWinner ? '#fde047' : '#d4d4d8'}" stroke-width="${isWinner ? '2.8' : '0.8'}" />
+                        <path d="${describeSectorPath(cx, cy, 102, 114, start, end)}" fill="${ringFill}" stroke="#e5e7eb" stroke-width="0.6" />
+                        <path d="${describeSectorPath(cx, cy, 60, 72, start, end)}" fill="${ringFill}" stroke="#e5e7eb" stroke-width="0.6" />
+                        <text x="${labelPos.x.toFixed(1)}" y="${labelPos.y.toFixed(1)}" fill="${textFill}" font-size="8.5" font-weight="900" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid.toFixed(1)} ${labelPos.x.toFixed(1)} ${labelPos.y.toFixed(1)})">${getPlayerInitials(slot.label)}</text>
                     </g>
                 `;
             }).join('');
-
             positionDartAtPocket(currentDartPocketIdx, true);
         }
 
@@ -1321,26 +1213,10 @@
             const slots = buildRouletteSlots();
             state.wheelSpinning = true;
             playClickSound();
-
             const pocketCount = slots.length;
-            // Nombre de pas aléatoire (3 à 50) + sens aléatoire (horaire ou anti-horaire) à chaque lancer
             let totalSteps = 3 + secureRandomInt(48);
             const direction = secureRandomInt(2) === 0 ? 1 : -1;
             const startPocket = currentDartPocketIdx;
-
-            // Évite les séries trop longues du même joueur (max 2 fois d'affilée)
-            let candidateIdx = (((startPocket + totalSteps * direction) % pocketCount) + pocketCount) % pocketCount;
-            if (lastWheelStarterIdx !== null && wheelStreakCount >= 2 && slots[candidateIdx].playerIdx === lastWheelStarterIdx) {
-                for (let offset = 1; offset < pocketCount; offset++) {
-                    const altIdx = (((candidateIdx + offset * direction) % pocketCount) + pocketCount) % pocketCount;
-                    if (slots[altIdx].playerIdx !== lastWheelStarterIdx) {
-                        totalSteps += offset;
-                        candidateIdx = altIdx;
-                        break;
-                    }
-                }
-            }
-
             let step = 0;
 
             function runStep() {
@@ -1348,41 +1224,25 @@
                 const pocketIdx = (((startPocket + step * direction) % pocketCount) + pocketCount) % pocketCount;
                 currentDartPocketIdx = pocketIdx;
                 drawStarterWheel();
-
                 const isFinal = step >= totalSteps;
                 positionDartAtPocket(pocketIdx, isFinal);
-
-                const progress = step / totalSteps;
-                const freq = 420 + (pocketIdx % 7) * 55 + progress * 220;
-                playTone(freq, 'triangle', isFinal ? 0.14 : 0.035, 0, isFinal ? 0.1 : 0.045);
-
+                playTone(420 + (pocketIdx % 7) * 55 + (step / totalSteps) * 220, 'triangle', isFinal ? 0.14 : 0.035, 0, isFinal ? 0.1 : 0.045);
                 if (isFinal) {
                     const winnerPocket = slots[pocketIdx];
-                    if (winnerPocket.playerIdx === lastWheelStarterIdx) {
-                        wheelStreakCount += 1;
-                    } else {
-                        lastWheelStarterIdx = winnerPocket.playerIdx;
-                        wheelStreakCount = 1;
-                    }
                     state.starterIndex = winnerPocket.playerIdx;
                     renderStarterSelector();
                     document.getElementById('wheel-result').textContent = `${winnerPocket.label} commence !`;
-                    if (secureRandomInt(100) < 45) {
-                        showToast(pickPun('wheel'), 'info');
-                    }
+                    if (secureRandomInt(100) < 45) showToast(pickPun('wheel'), 'info');
                     playChimeSound();
                     state.wheelSpinning = false;
                     return;
                 }
-
-                // Décélération progressive façon roulette sur la cible
-                const delay = Math.round(32 + Math.pow(progress, 2.4) * 185);
-                state.botTimerId = setTimeout(runStep, delay);
+                state.botTimerId = setTimeout(runStep, Math.round(32 + Math.pow(step / totalSteps, 2.4) * 185));
             }
-
             clearBotTimer();
             runStep();
         }
+
         function startGame() {
             const isSolo = state.format === 'solo';
             if (isSolo) {
@@ -1395,8 +1255,7 @@
                 initGameSession(names, 0, !state.includeBot);
             } else {
                 const names = getActiveMultiplayerNames();
-                const starterIdx = Math.min(Math.max(0, state.starterIndex), names.length - 1);
-                initGameSession(names, starterIdx, false);
+                initGameSession(names, Math.min(Math.max(0, state.starterIndex), names.length - 1), false);
             }
         }
 
@@ -1404,7 +1263,6 @@
             clearBotTimer();
             const current = state.players[state.activePlayerIndex];
             if (!current || !current.isBot) return;
-
             state.botTimerId = setTimeout(() => {
                 if (state.mode === 'cricket') {
                     const openTargets = CRICKET_TARGETS.filter(t => current.marks[t] < 3);
@@ -1415,10 +1273,8 @@
                 } else {
                     const multRange = state.botLevel === 'hard' ? 3 : state.botLevel === 'medium' ? 2 : 1;
                     const basePool = state.botLevel === 'hard' ? [20, 19, 18] : state.botLevel === 'medium' ? [20, 19, 15, 10] : [20, 10, 5, 1];
-                    const base = basePool[Math.floor(Math.random() * basePool.length)];
-                    const mult = Math.min(multRange, Math.max(1, Math.ceil(Math.random() * multRange)));
-                    setX01Multiplier(mult);
-                    throwX01Dart(base);
+                    setX01Multiplier(Math.min(multRange, Math.max(1, Math.ceil(Math.random() * multRange))));
+                    throwX01Dart(basePool[Math.floor(Math.random() * basePool.length)]);
                 }
                 scheduleBotTurnIfNeeded();
             }, 650);
@@ -1454,27 +1310,20 @@
         }
 
         function pushUndoState() {
-            const snapshot = JSON.stringify({
+            state.undoStack.push(JSON.stringify({
                 players: state.players,
                 activePlayerIndex: state.activePlayerIndex,
                 dartsInTurn: state.dartsInTurn,
                 historyLogX01: state.historyLogX01
-            });
-            state.undoStack.push(snapshot);
+            }));
             if (state.undoStack.length > 80) state.undoStack.shift();
         }
 
         function undoLastAction() {
-            if (state.undoStack.length === 0) {
-                showToast('Rien à annuler.', 'info');
-                return;
-            }
+            if (state.undoStack.length === 0) return showToast('Rien à annuler.', 'info');
             playClickSound();
             const last = JSON.parse(state.undoStack.pop());
-            state.players = last.players;
-            state.activePlayerIndex = last.activePlayerIndex;
-            state.dartsInTurn = last.dartsInTurn;
-            state.historyLogX01 = last.historyLogX01;
+            Object.assign(state, last);
             if (state.mode === 'cricket') renderCricket();
             else renderX01();
             showToast('Dernier coup annulé.', 'info');
@@ -1487,27 +1336,19 @@
             document.getElementById('winner-name').textContent = player.name;
             const punEl = document.getElementById('winner-pun');
             const pun = secureRandomInt(100) < 75 ? pickPun('victory') : '';
-            if (punEl) {
-                punEl.textContent = pun;
-                punEl.classList.toggle('hidden', !pun);
-            }
+            if (punEl) { punEl.textContent = pun; punEl.classList.toggle('hidden', !pun); }
             document.getElementById('winner-stats').textContent = statsText;
             document.getElementById('modal-victory').classList.remove('hidden');
         }
 
         function updateDartDots(prefix, count) {
             const container = document.getElementById(`dart-dots-${prefix}`);
-            const counter = document.getElementById(`dart-counter-${prefix}`);
-            counter.textContent = `${count}/3`;
-            const dots = container.querySelectorAll('span.w-3');
-            dots.forEach((dot, i) => {
-                dot.className = i < count
-                    ? 'w-3 h-3 rounded-full bg-dartGreen transition-all'
-                    : 'w-3 h-3 rounded-full bg-slate-700 transition-all';
+            document.getElementById(`dart-counter-${prefix}`).textContent = `${count}/3`;
+            container.querySelectorAll('span.w-3').forEach((dot, i) => {
+                dot.className = i < count ? 'w-3 h-3 rounded-full bg-dartGreen transition-all' : 'w-3 h-3 rounded-full bg-slate-700 transition-all';
             });
         }
 
-        // Logique 501 / 301
         function syncX01MultiplierButtons() {
             [2, 3].forEach(m => {
                 const btn = document.getElementById(`x01-mult-${m}`);
@@ -1517,29 +1358,48 @@
                     ? 'dart-btn py-2.5 rounded-xl font-black text-xs sm:text-sm border-2 border-dartGreen bg-dartGreen/20 text-dartGreen transition'
                     : 'dart-btn py-2.5 rounded-xl font-black text-xs sm:text-sm border-2 border-slate-700 bg-slate-800 text-slate-300 transition';
             });
+            const btn25 = document.getElementById('btn-x01-25');
+            if (btn25) {
+                btn25.className = state.x01Multiplier === 2
+                    ? 'dart-btn col-span-2 h-14 rounded-xl bg-cyan-500/35 hover:bg-cyan-500/40 border-2 border-amber-300 text-amber-200 font-black text-base transition flex items-center justify-center gap-2 shadow-inner'
+                    : 'dart-btn col-span-2 h-14 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-amber-500/45 text-amber-300 font-black text-base transition flex items-center justify-center gap-2';
+            }
+            const btn50 = document.getElementById('btn-x01-50');
+            if (btn50) {
+                btn50.className = state.x01Multiplier === 2
+                    ? 'dart-btn col-span-2 h-14 rounded-xl bg-cyan-500/35 hover:bg-cyan-500/40 border-2 border-red-300 text-red-200 font-black text-base transition flex items-center justify-center gap-2 shadow-inner'
+                    : 'dart-btn col-span-2 h-14 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-red-500/45 text-red-300 font-black text-base transition flex items-center justify-center gap-2';
+            }
         }
 
+        // Met à jour le multiplicateur actif (1, 2 ou 3) pour les modes 501 / 301
         function setX01Multiplier(mult) {
             state.x01Multiplier = mult === 2 || mult === 3 ? mult : 1;
             syncX01MultiplierButtons();
         }
 
+        // Bascule un multiplicateur DOUBLE ×2 ou TRIPLE ×3 en 501 / 301
         function toggleX01Multiplier(mult) {
             playClickSound();
-            state.x01Multiplier = state.x01Multiplier === mult ? 1 : mult;
-            syncX01MultiplierButtons();
+            setX01Multiplier(state.x01Multiplier === mult ? 1 : mult);
         }
 
+        // Enregistre une fléchette en 501 / 301, gère le bust, la victoire et la pause de 3e flèche
         function throwX01Dart(base) {
+            if (state.turnTransitionLock) return;
+
             let mult = state.x01Multiplier;
             let value = base * mult;
             let label = `${base}`;
             let isDouble = false;
 
             if (base === 0) {
-                value = 0; label = '0'; mult = 1;
+                value = 0;
+                label = '0';
             } else if (base === 50) {
-                value = 50; label = 'BULL'; isDouble = true; mult = 1;
+                value = 50;
+                label = 'BULL';
+                isDouble = true;
             } else if (base === 25) {
                 if (mult === 3) {
                     showToast('Pas de triple sur 25 !', 'warning');
@@ -1549,8 +1409,12 @@
                 label = mult === 2 ? 'BULL' : '25';
                 isDouble = mult === 2;
             } else {
-                if (mult === 2) { label = `D${base}`; isDouble = true; }
-                else if (mult === 3) { label = `T${base}`; }
+                if (mult === 2) {
+                    label = `D${base}`;
+                    isDouble = true;
+                } else if (mult === 3) {
+                    label = `T${base}`;
+                }
             }
 
             pushUndoState();
@@ -1566,12 +1430,17 @@
                     ? `${player.name} reste à ${player.turnStartScore} • ${pickPun('bust')}`
                     : `${player.name} reste à ${player.turnStartScore}`;
                 showFlashBanner('BUST !', bustSub, 'red');
-                const dartsBeforeBust = state.dartsInTurn.length;
-                player.dartsThrown += (3 - dartsBeforeBust);
+                player.dartsThrown += (3 - state.dartsInTurn.length);
                 player.score = player.turnStartScore;
                 player.turns += 1;
                 player.lastTurn = 'BUST';
-                state.historyLogX01.unshift({ player: player.name, label: 'BUST', total: 0, isBust: true, left: player.score });
+                state.historyLogX01.unshift({
+                    player: player.name,
+                    label: 'BUST',
+                    total: 0,
+                    isBust: true,
+                    left: player.score
+                });
                 finishX01Turn();
                 return;
             }
@@ -1582,17 +1451,20 @@
 
             if (player.score === 0) {
                 const turnTotal = state.dartsInTurn.reduce((acc, d) => acc + d.value, 0);
-                const labels = state.dartsInTurn.map(d => d.label).join(' • ');
                 player.turns += 1;
                 player.totalScored += turnTotal;
                 player.lastTurn = turnTotal;
-                state.historyLogX01.unshift({ player: player.name, label: labels, total: turnTotal, isBust: false, left: 0 });
-                const avg = (player.totalScored / player.turns).toFixed(1);
+                state.historyLogX01.unshift({
+                    player: player.name,
+                    label: state.dartsInTurn.map(d => d.label).join(' • '),
+                    total: turnTotal,
+                    isBust: false,
+                    left: 0
+                });
                 renderX01();
-                let statsText = `Moyenne : ${avg} pts / volée (${player.turns} volées, ${player.dartsThrown} fléchettes)`;
-                if (isSolo) {
-                    const isNewRecord = saveSoloRecordIfBetter(player.dartsThrown, player.turns);
-                    statsText += isNewRecord ? ' • Nouveau record Solo !' : '';
+                let statsText = `Moyenne : ${(player.totalScored / player.turns).toFixed(1)} pts / volée (${player.turns} volées, ${player.dartsThrown} fléchettes)`;
+                if (isSolo && saveSoloRecordIfBetter(player.dartsThrown, player.turns)) {
+                    statsText += ' • Nouveau record Solo !';
                 }
                 triggerVictory(player, statsText, isSolo);
                 return;
@@ -1602,16 +1474,20 @@
 
             if (state.dartsInTurn.length >= 3) {
                 const turnTotal = state.dartsInTurn.reduce((acc, d) => acc + d.value, 0);
-                const labels = state.dartsInTurn.map(d => d.label).join(' • ');
                 player.turns += 1;
                 player.totalScored += turnTotal;
                 player.lastTurn = turnTotal;
-                state.historyLogX01.unshift({ player: player.name, label: labels, total: turnTotal, isBust: false, left: player.score });
+                state.historyLogX01.unshift({
+                    player: player.name,
+                    label: state.dartsInTurn.map(d => d.label).join(' • '),
+                    total: turnTotal,
+                    isBust: false,
+                    left: player.score
+                });
 
                 if (turnTotal === 180) {
                     play180Sound();
-                    const sub180 = secureRandomInt(100) < 60 ? pickPun('ton180') : `Énorme volée de ${player.name} !`;
-                    showFlashBanner('180 !', sub180, 'gold');
+                    showFlashBanner('180 !', secureRandomInt(100) < 60 ? pickPun('ton180') : `Énorme volée de ${player.name} !`, 'gold');
                 } else if (turnTotal === 0) {
                     playBustSound();
                     triggerShake('x01-keypad-section');
@@ -1625,14 +1501,20 @@
                 } else {
                     playClickSound();
                 }
-                finishX01Turn();
+
+                renderX01();
+                state.turnTransitionLock = true;
+                showToast(`Volée : ${turnTotal} pts`, 'info');
+                state.turnTransitionTimerId = setTimeout(() => {
+                    state.turnTransitionTimerId = null;
+                    state.turnTransitionLock = false;
+                    finishX01Turn();
+                }, 650);
             } else {
                 if (value === 0) {
                     playBustSound();
                     triggerShake('x01-keypad-section');
-                    if (secureRandomInt(100) < 30) {
-                        showToast(pickPun('miss'), 'info');
-                    }
+                    if (secureRandomInt(100) < 30) showToast(pickPun('miss'), 'info');
                 } else if (value === 50 || label === 'BULL') {
                     playBull50Sound();
                 } else if (value === 25) {
@@ -1651,11 +1533,8 @@
             const dartsInVolley = state.dartsInTurn.length;
             player.dartsThrown += (3 - dartsInVolley);
             const turnTotal = state.dartsInTurn.reduce((acc, d) => acc + d.value, 0);
-            const labels = dartsInVolley ? state.dartsInTurn.map(d => d.label).join(' • ') : 'Passé';
-            player.turns += 1;
-            player.totalScored += turnTotal;
-            player.lastTurn = turnTotal;
-            state.historyLogX01.unshift({ player: player.name, label: labels, total: turnTotal, isBust: false, left: player.score });
+            player.turns += 1; player.totalScored += turnTotal; player.lastTurn = turnTotal;
+            state.historyLogX01.unshift({ player: player.name, label: dartsInVolley ? state.dartsInTurn.map(d => d.label).join(' • ') : 'Passé', total: turnTotal, isBust: false, left: player.score });
             finishX01Turn();
         }
 
@@ -1670,10 +1549,6 @@
         }
 
         function renderX01() {
-            if (state.mode === 'atc' || state.mode === 'shanghai') {
-                renderSpecialMode();
-                return;
-            }
             const grid = document.getElementById('players-x01-grid');
             grid.innerHTML = '';
             const isSolo = state.players.length === 1;
@@ -1683,9 +1558,7 @@
                 const isActive = idx === state.activePlayerIndex;
                 const avg = p.turns > 0 ? (p.totalScored / p.turns).toFixed(1) : '0.0';
                 const card = document.createElement('div');
-                card.className = `rounded-3xl p-5 border-2 transition-all flex flex-col justify-between ${
-                    isActive ? 'bg-dartCard active-player-glow scale-[1.01]' : 'bg-dartCard/60 border-dartBorder opacity-85'
-                }`;
+                card.className = `rounded-3xl p-5 border-2 transition-all flex flex-col justify-between ${isActive ? 'bg-dartCard active-player-glow scale-[1.01]' : 'bg-dartCard/60 border-dartBorder opacity-85'}`;
                 card.innerHTML = `
                     <div class="flex items-center justify-between mb-1">
                         <span class="font-extrabold text-lg sm:text-xl truncate ${isActive ? 'text-dartGreen' : 'text-white'}">${p.name}</span>
@@ -1714,10 +1587,10 @@
                     const dart = state.dartsInTurn[i];
                     const showParen = /^(D|T|BULL)/.test(dart.label) && String(dart.value) !== dart.label;
                     slot.textContent = showParen ? `${dart.label} (${dart.value})` : dart.label;
-                    slot.className = 'bg-slate-900 border border-dartGreen/60 rounded-xl py-2 text-center font-black text-dartGreen text-sm';
+                    slot.className = 'bg-slate-900 border border-dartGreen/60 rounded-xl py-2 text-center font-black text-white text-sm';
                 } else {
                     slot.textContent = '-';
-                    slot.className = 'bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm';
+                    slot.className = 'bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-white/60 text-sm';
                 }
             }
 
@@ -1726,9 +1599,7 @@
             if (state.showCheckout) {
                 const dartsLeft = 3 - state.dartsInTurn.length;
                 const banner = document.getElementById('checkout-suggestion');
-                const badge = document.getElementById('checkout-darts-left');
-                badge.textContent = `${dartsLeft} flèche${dartsLeft > 1 ? 's' : ''}`;
-
+                document.getElementById('checkout-darts-left').textContent = `${dartsLeft} flèche${dartsLeft > 1 ? 's' : ''}`;
                 if (activePlayer.score > 170 || activePlayer.score < 2) {
                     banner.textContent = activePlayer.score <= 170 ? 'Aucune sortie' : 'En attente (≤ 170)';
                     banner.className = 'text-lg sm:text-xl font-black text-slate-300 mt-0.5';
@@ -1736,17 +1607,15 @@
                     banner.textContent = `Bogey number (${activePlayer.score} impossible)`;
                     banner.className = 'text-lg sm:text-xl font-black text-red-400 mt-0.5';
                 } else {
-                    const suggestion = CHECKOUT_TABLE[activePlayer.score] || 'Finir sur un double';
-                    banner.textContent = suggestion;
+                    banner.textContent = CHECKOUT_TABLE[activePlayer.score] || 'Finir sur un double';
                     banner.className = 'text-lg sm:text-xl font-black text-amber-300 mt-0.5';
                 }
             }
 
             const hist = document.getElementById('history-x01');
-            if (state.historyLogX01.length === 0) {
-                hist.innerHTML = '<div class="text-slate-500 text-xs italic">Aucune volée enregistrée.</div>';
-            } else {
-                hist.innerHTML = state.historyLogX01.slice(0, 12).map(h => `
+            hist.innerHTML = state.historyLogX01.length === 0
+                ? '<div class="text-slate-500 text-xs italic">Aucune volée enregistrée.</div>'
+                : state.historyLogX01.slice(0, 12).map(h => `
                     <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-900/60 border border-slate-800/80 gap-2">
                         <span class="font-bold text-slate-300 shrink-0">${h.player}</span>
                         <span class="text-xs text-slate-400 truncate">${h.label}</span>
@@ -1754,10 +1623,8 @@
                         <span class="text-xs text-slate-500 shrink-0">reste ${h.left}</span>
                     </div>
                 `).join('');
-            }
         }
 
-        // Logique Cricket
         function setCricketMultiplier(mult) {
             state.cricketMultiplier = mult === 2 || mult === 3 ? mult : 1;
             [2, 3].forEach(m => {
@@ -1767,14 +1634,30 @@
                     ? 'dart-btn py-3 rounded-xl font-black text-sm border-2 border-dartGreen bg-dartGreen/20 text-dartGreen transition'
                     : 'dart-btn py-3 rounded-xl font-black text-sm border-2 border-slate-700 bg-slate-800 text-slate-300 transition';
             });
+            const btn25 = document.getElementById('btn-cricket-25');
+            if (btn25) {
+                btn25.className = state.cricketMultiplier === 2
+                    ? 'dart-btn h-16 rounded-2xl bg-amber-500/40 hover:bg-amber-500/45 border-2 border-amber-300 text-amber-200 text-lg font-black transition flex items-center justify-center gap-2 shadow-inner'
+                    : 'dart-btn h-16 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-amber-300 text-lg font-black transition flex items-center justify-center gap-2';
+            }
+            const btn50 = document.getElementById('btn-cricket-50');
+            if (btn50) {
+                btn50.className = state.cricketMultiplier === 2
+                    ? 'dart-btn h-16 rounded-2xl bg-red-500/40 hover:bg-red-500/45 border-2 border-red-300 text-red-200 text-lg font-black transition flex items-center justify-center gap-1.5 shadow-inner'
+                    : 'dart-btn h-16 rounded-2xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/50 text-red-300 text-lg font-black transition flex items-center justify-center gap-1.5';
+            }
         }
 
+        // Bascule un multiplicateur DOUBLE ×2 ou TRIPLE ×3 en Cricket
         function toggleCricketMultiplier(mult) {
             playClickSound();
             setCricketMultiplier(state.cricketMultiplier === mult ? 1 : mult);
         }
 
+        // Enregistre une touche en Cricket, met à jour les marques/points et vérifie la victoire
         function hitCricketTarget(target, forcedHits = null) {
+            if (state.turnTransitionLock) return;
+
             pushUndoState();
             const player = state.players[state.activePlayerIndex];
             const isSolo = state.players.length === 1;
@@ -1791,13 +1674,9 @@
                     : (hits === 3 ? `T${target}` : hits === 2 ? `D${target}` : `${target}`);
 
                 const currentMarks = player.marks[target];
-                const neededToClose = Math.max(0, 3 - currentMarks);
-                const overflowHits = Math.max(0, hits - neededToClose);
-
+                const overflowHits = Math.max(0, hits - Math.max(0, 3 - currentMarks));
                 player.marks[target] = Math.min(3, currentMarks + hits);
-                if (currentMarks < 3 && player.marks[target] >= 3) {
-                    justClosed = true;
-                }
+                if (currentMarks < 3 && player.marks[target] >= 3) justClosed = true;
 
                 const othersAllClosed = state.players.every((p, idx) => idx === state.activePlayerIndex || p.marks[target] >= 3);
                 if (overflowHits > 0 && !othersAllClosed) {
@@ -1809,28 +1688,21 @@
             state.lastFlashedCricketTarget = target !== 0 ? target : null;
             setCricketMultiplier(1);
 
-            const allClosed = CRICKET_TARGETS.every(t => player.marks[t] >= 3);
-            const maxScore = Math.max(...state.players.map(p => p.score));
-            if (allClosed && player.score >= maxScore) {
+            if (CRICKET_TARGETS.every(t => player.marks[t] >= 3) && player.score >= Math.max(...state.players.map(p => p.score))) {
                 player.turns += 1;
                 renderCricket();
                 let statsText = `Toutes les cibles fermées avec ${player.score} points (${player.dartsThrown} fléchettes) !`;
-                if (isSolo) {
-                    const isNewRecord = saveSoloRecordIfBetter(player.dartsThrown, player.turns);
-                    statsText += isNewRecord ? ' • Nouveau record Solo !' : '';
+                if (isSolo && saveSoloRecordIfBetter(player.dartsThrown, player.turns)) {
+                    statsText += ' • Nouveau record Solo !';
                 }
                 triggerVictory(player, statsText, isSolo);
                 return;
             }
 
-            const isTripleVolley = state.dartsInTurn.length === 3 && state.dartsInTurn.every(d => d.target !== 0 && d.hits === 3);
-
             if (justClosed) {
                 playChimeSound();
-                const targetName = target === 25 ? 'le Bull' : 'le ' + target;
-                const closeSub = secureRandomInt(100) < 50 ? pickPun('close') : `${player.name} a fermé ${targetName}`;
-                showFlashBanner('CIBLE FERMÉE !', closeSub, 'green');
-            } else if (isTripleVolley) {
+                showFlashBanner('CIBLE FERMÉE !', secureRandomInt(100) < 50 ? pickPun('close') : `${player.name} a fermé ${target === 25 ? 'le Bull' : 'le ' + target}`, 'green');
+            } else if (state.dartsInTurn.length === 3 && state.dartsInTurn.every(d => d.target !== 0 && d.hits === 3)) {
                 play180Sound();
                 showFlashBanner('VOLÉE 3× !', `Précision maximale de ${player.name} !`, 'gold');
             } else if (target === 0) {
@@ -1849,14 +1721,24 @@
 
             if (state.dartsInTurn.length >= 3) {
                 player.turns += 1;
-                state.dartsInTurn = [];
-                state.activePlayerIndex = (state.activePlayerIndex + 1) % state.players.length;
+                renderCricket();
+                state.turnTransitionLock = true;
+                state.turnTransitionTimerId = setTimeout(() => {
+                    state.turnTransitionTimerId = null;
+                    state.turnTransitionLock = false;
+                    state.dartsInTurn = [];
+                    state.activePlayerIndex = (state.activePlayerIndex + 1) % state.players.length;
+                    renderCricket();
+                    scheduleBotTurnIfNeeded();
+                }, 650);
+                return;
             }
 
             renderCricket();
             scheduleBotTurnIfNeeded();
         }
 
+        // Retourne le SVG correspondant au niveau de marque (0, 1, 2 ou 3) en Cricket
         function getCricketMarkSVG(count) {
             if (count === 0) return '<span class="text-slate-700 font-bold">-</span>';
             if (count === 1) return `<svg class="w-8 h-8 mx-auto text-amber-400" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none"><line x1="6" y1="18" x2="18" y2="6" stroke-linecap="round"/></svg>`;
@@ -1864,9 +1746,11 @@
             return `<svg class="w-8 h-8 mx-auto text-dartGreen" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none"><circle cx="12" cy="12" r="8"/><line x1="7.5" y1="16.5" x2="16.5" y2="7.5" stroke-linecap="round"/><line x1="7.5" y1="7.5" x2="16.5" y2="16.5" stroke-linecap="round"/></svg>`;
         }
 
+        // Rend le tableau et le clavier de la partie Cricket
         function renderCricket() {
             const thead = document.getElementById('cricket-table-head');
             const tbody = document.getElementById('cricket-table-body');
+            if (!thead || !tbody) return;
 
             thead.innerHTML = `
                 <tr class="border-b border-slate-800 bg-slate-900/70">
@@ -1905,14 +1789,18 @@
 
             state.lastFlashedCricketTarget = null;
 
-            document.getElementById('cricket-active-player').textContent = state.players[state.activePlayerIndex].name;
+            const activePlayer = state.players[state.activePlayerIndex];
+            if (activePlayer) {
+                document.getElementById('cricket-active-player').textContent = activePlayer.name;
+            }
             updateDartDots('cricket', state.dartsInTurn.length);
 
             for (let i = 0; i < 3; i++) {
                 const slot = document.getElementById(`cricket-slot-${i}`);
+                if (!slot) continue;
                 if (state.dartsInTurn[i]) {
                     slot.textContent = state.dartsInTurn[i].label;
-                    slot.className = 'bg-slate-900 border border-dartGreen/60 rounded-xl py-2 text-center font-black text-dartGreen text-sm';
+                    slot.className = 'bg-slate-900 border border-dartGreen/60 rounded-xl py-2 text-center font-black text-white text-sm';
                 } else {
                     slot.textContent = '-';
                     slot.className = 'bg-slate-950 border border-slate-800 rounded-xl py-2 text-center font-black text-slate-500 text-sm';
