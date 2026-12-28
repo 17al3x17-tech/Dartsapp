@@ -108,9 +108,17 @@
                 <circle cx="12" cy="12" r="2" fill="currentColor"/>
             </svg>
             <span class="font-extrabold tracking-tight text-lg sm:text-xl">DARTS <span class="text-dartAmber">TRAINING&nbsp;</span>
-<span class="text-dartRed">PRO</span>
+<span class="text-dartRed">PRO</span></span>
         </div>
         <div class="flex items-center gap-2">
+            <!-- Chronomètre de partie (affiché en jeu dans tous les modes) -->
+            <div id="header-timer" class="hidden items-center gap-1.5 text-xs sm:text-sm font-black tabular-nums px-2.5 py-1 rounded-full bg-slate-900 text-amber-300 border border-amber-500/40">
+                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <circle cx="12" cy="13" r="8"/>
+                    <path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6"/>
+                </svg>
+                <span id="header-timer-text">00:00</span>
+            </div>
             <button id="btn-sound" onclick="toggleSound()" title="Activer/Désactiver les sons" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-dartRed transition active:scale-95">
                 <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
@@ -175,7 +183,7 @@
                     <label for="solo-name-input" class="block text-xs font-bold uppercase tracking-wider text-amber-300">Joueur Solo</label>
                     <button id="toggle-bot" type="button" onclick="toggleBotOpponent()" class="dart-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 transition">+ Ordi</button>
                 </div>
-                <input id="solo-name-input" type="text" value="Philippe" oninput="updateSoloName(this.value)"
+                <input id="solo-name-input" type="text" value="Fil" oninput="updateSoloName(this.value)"
                     placeholder="Prénom du joueur"
                     class="w-full h-12 px-4 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none font-bold text-white transition">
                 <!-- Niveau optionnel de l'ordi (Solo uniquement) -->
@@ -404,8 +412,18 @@
     <div id="modal-victory" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
         <div class="bg-dartCard border-2 border-dartGreen rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl">
             <div id="victory-kicker" class="text-xs font-bold uppercase tracking-widest text-dartGreen mb-1">Victoire !</div>
-            <h2 id="winner-name" class="text-3xl sm:text-4xl font-black text-white mb-2">Philippe</h2>
+            <h2 id="winner-name" class="text-3xl sm:text-4xl font-black text-white mb-2">Fil</h2>
             <p id="winner-pun" class="text-base sm:text-lg font-extrabold text-amber-300 mb-2"></p>
+            <div id="winner-duration" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-2xl bg-slate-900/95 border-2 border-amber-400/60 text-amber-300 shadow-lg shadow-amber-950/50 mb-4">
+                <svg class="w-6 h-6 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <circle cx="12" cy="13" r="8"/>
+                    <path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6"/>
+                </svg>
+                <div class="text-left leading-tight">
+                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400/80">Chrono</div>
+                    <div id="winner-duration-text" class="text-2xl sm:text-3xl font-black tabular-nums text-white">00:00</div>
+                </div>
+            </div>
             <p id="winner-stats" class="text-slate-400 text-sm mb-6"></p>
             <div class="flex flex-col gap-2.5">
                 <button onclick="rematch()" class="dart-btn w-full py-3.5 rounded-2xl bg-dartGreen hover:bg-red-400 text-white font-black text-base transition">REJOUER</button>
@@ -449,7 +467,7 @@
             </div>
             <div id="wheel-result" class="text-sm font-black text-dartGreen min-h-[20px] mb-4">Cliquez sur Lancer</div>
             <div class="grid grid-cols-2 gap-2.5">
-                <button type="button" id="btn-spin-wheel" onclick="spinWheel()" class="dart-btn py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm">Lancer</button>
+                <button type="button" id="btn-spin-wheel" onclick="spinStarterWheel()" class="dart-btn py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm">Lancer</button>
                 <button type="button" onclick="closeWheelModal()" class="dart-btn py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">Valider</button>
             </div>
         </div>
@@ -709,6 +727,63 @@
             document.getElementById('confetti-canvas').classList.add('hidden');
         }
 
+        // --- Gestion du chronomètre de partie (tous modes) ---
+        let gameTimerInterval = null;
+        let gameStartTimeMs = null;
+        let gameElapsedSeconds = 0;
+
+        function formatDuration(totalSeconds) {
+            const safe = Math.max(0, Math.floor(totalSeconds));
+            const hrs = Math.floor(safe / 3600);
+            const mins = Math.floor((safe % 3600) / 60);
+            const secs = safe % 60;
+            const mm = String(mins).padStart(2, '0');
+            const ss = String(secs).padStart(2, '0');
+            return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
+        }
+
+        function updateTimerDisplay() {
+            const textEl = document.getElementById('header-timer-text');
+            if (textEl) textEl.textContent = formatDuration(gameElapsedSeconds);
+        }
+
+        function startGameTimer() {
+            stopGameTimer(false);
+            gameStartTimeMs = Date.now();
+            gameElapsedSeconds = 0;
+            const timerWrap = document.getElementById('header-timer');
+            if (timerWrap) {
+                timerWrap.classList.remove('hidden');
+                timerWrap.classList.add('flex');
+            }
+            updateTimerDisplay();
+            gameTimerInterval = setInterval(() => {
+                if (gameStartTimeMs === null) return;
+                gameElapsedSeconds = Math.floor((Date.now() - gameStartTimeMs) / 1000);
+                updateTimerDisplay();
+            }, 500);
+        }
+
+        function stopGameTimer(hide = false) {
+            if (gameTimerInterval) {
+                clearInterval(gameTimerInterval);
+                gameTimerInterval = null;
+            }
+            if (gameStartTimeMs !== null) {
+                gameElapsedSeconds = Math.floor((Date.now() - gameStartTimeMs) / 1000);
+                gameStartTimeMs = null;
+                updateTimerDisplay();
+            }
+            if (hide) {
+                const timerWrap = document.getElementById('header-timer');
+                if (timerWrap) {
+                    timerWrap.classList.add('hidden');
+                    timerWrap.classList.remove('flex');
+                }
+            }
+            return formatDuration(gameElapsedSeconds);
+        }
+
         const CRICKET_TARGETS = [20, 19, 18, 17, 16, 15, 25];
         const BOGEY_NUMBERS = new Set([169, 168, 166, 165, 163, 162, 159]);
         const CHECKOUT_TABLE = {
@@ -775,7 +850,7 @@
             doubleOut: true,
             showCheckout: true,
             showHistory: false,
-            soloName: 'Philippe',
+            soloName: 'Fil',
             includePlayer3: false,
             includePlayer4: false,
             includeBot: false,
@@ -783,8 +858,8 @@
             wheelRotation: 0,
             wheelSpinning: false,
             botTimerId: null,
-            Index: 0,
-            playerNames: ['Philippe', 'Alexandre', 'Lucia', ''],
+            starterIndex: 0,
+            playerNames: ['Fil', 'Alexandre', 'Lucia', ''],
             players: [],
             activePlayerIndex: 0,
             dartsInTurn: [],
@@ -812,8 +887,9 @@
         function saveSoloRecordIfBetter(darts, turns) {
             try {
                 const prev = readSoloRecord();
+                const durationSec = gameElapsedSeconds;
                 if (!prev || darts < prev.darts || (darts === prev.darts && turns < prev.turns)) {
-                    localStorage.setItem(getSoloRecordKey(), JSON.stringify({ darts, turns }));
+                    localStorage.setItem(getSoloRecordKey(), JSON.stringify({ darts, turns, durationSec }));
                     return true;
                 }
             } catch (e) {}
@@ -825,9 +901,12 @@
             if (!hint) return;
             const rec = readSoloRecord();
             const modeLabel = state.mode === 'cricket' ? 'Cricket' : `${state.mode} (${state.doubleOut ? 'Double Out' : 'Straight Out'})`;
-            hint.textContent = rec
-                ? `Record Solo (${modeLabel}) : ${rec.darts} fléchettes (${rec.turns} volées)`
-                : `Record Solo (${modeLabel}) : aucun pour l'instant`;
+            if (rec) {
+                const timePart = typeof rec.durationSec === 'number' ? ` en ${formatDuration(rec.durationSec)}` : '';
+                hint.textContent = `Record Solo (${modeLabel}) : ${rec.darts} fléchettes (${rec.turns} volées)${timePart}`;
+            } else {
+                hint.textContent = `Record Solo (${modeLabel}) : aucun pour l'instant`;
+            }
         }
 
         function selectMode(mode) {
@@ -951,7 +1030,7 @@
         }
 
         function getActiveMultiplayerNames() {
-            const defaults = ['Philippe', 'Alexandre', 'Lucia', 'Joueur 4'];
+            const defaults = ['Fil', 'Alexandre', 'Lucia', 'Joueur 4'];
             return getMultiplayerSlotIndices().map((idx, pos) => {
                 const raw = (state.playerNames[idx] || '').trim();
                 return raw || defaults[idx] || `Joueur ${pos + 1}`;
@@ -963,7 +1042,7 @@
             if (!list) return;
             list.innerHTML = '';
 
-            const defaults = ['Philippe', 'Alexandre', 'Lucia', 'Joueur 4'];
+            const defaults = ['Fil', 'Alexandre', 'Lucia', 'Joueur 4'];
             getMultiplayerSlotIndices().forEach((slotIdx, pos) => {
                 const val = state.playerNames[slotIdx] || defaults[slotIdx] || `Joueur ${pos + 1}`;
                 const row = document.createElement('div');
@@ -1046,7 +1125,7 @@
             clearBotTimer();
             stopConfetti();
 
-            const safeNames = (Array.isArray(names) && names.length ? names : ['Philippe']).map((n, i) => (n || '').trim() || `Joueur ${i + 1}`);
+            const safeNames = (Array.isArray(names) && names.length ? names : ['Fil']).map((n, i) => (n || '').trim() || `Joueur ${i + 1}`);
             state.activePlayerIndex = Math.min(Math.max(0, starterIndex), safeNames.length - 1);
             state.dartsInTurn = [];
             state.x01Multiplier = 1;
@@ -1079,6 +1158,7 @@
 
             badge.classList.remove('hidden');
             document.getElementById('btn-home').classList.remove('hidden');
+            startGameTimer();
             scheduleBotTurnIfNeeded();
         }
 
@@ -1246,7 +1326,7 @@
         function startGame() {
             const isSolo = state.format === 'solo';
             if (isSolo) {
-                const soloName = (state.soloName || '').trim() || 'Philippe';
+                const soloName = (state.soloName || '').trim() || 'Fil';
                 const names = [soloName];
                 if (state.includeBot) {
                     const lvlLabel = state.botLevel === 'easy' ? 'Débutant' : state.botLevel === 'hard' ? 'Pro' : 'Club';
@@ -1295,6 +1375,7 @@
         function closeConfirmMenu() { document.getElementById('modal-confirm-menu').classList.add('hidden'); }
         function returnToMenu() {
             clearBotTimer();
+            stopGameTimer(true);
             stopConfetti();
             closeConfirmMenu();
             closeWheelModal();
@@ -1330,6 +1411,7 @@
         }
 
         function triggerVictory(player, statsText, isSolo = false) {
+            const durationText = stopGameTimer(false);
             playVictorySound();
             startConfetti();
             document.getElementById('victory-kicker').textContent = isSolo ? 'Manche terminée !' : 'Victoire !';
@@ -1337,6 +1419,8 @@
             const punEl = document.getElementById('winner-pun');
             const pun = secureRandomInt(100) < 75 ? pickPun('victory') : '';
             if (punEl) { punEl.textContent = pun; punEl.classList.toggle('hidden', !pun); }
+            const durEl = document.getElementById('winner-duration-text');
+            if (durEl) durEl.textContent = durationText;
             document.getElementById('winner-stats').textContent = statsText;
             document.getElementById('modal-victory').classList.remove('hidden');
         }
