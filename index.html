@@ -1781,7 +1781,7 @@
                         <td class="p-3 font-black text-lg ${target === 25 ? 'text-red-400' : 'text-slate-200'}">${labelHTML}</td>
                         ${state.players.map((p, idx) => {
                             const isActive = idx === state.activePlayerIndex;
-                            return `<td class="p-2.5 ${isActive ? 'bg-dartGreen/5' : ''}">${getCricketMarkSVG(p.marks[target])}</td>`;
+                            return `<td class="p-2.5 ${isActive ? 'bg-dartCyan/5' : ''}">${getCricketMarkSVG(p.marks[target])}</td>`;
                         }).join('')}
                     </tr>
                 `;
