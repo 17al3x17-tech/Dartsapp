@@ -1351,30 +1351,65 @@
 
                 if (state.mode === 'cricket') {
                     const openTargets = CRICKET_TARGETS.filter(t => active.marks[t] < 3);
-                    const pool = openTargets.length ? openTargets : CRICKET_TARGETS;
-                    const target = pool[secureRandomInt(pool.length)];
+                    const closedTargets = CRICKET_TARGETS.filter(t => active.marks[t] >= 3);
+                    const strayChance = state.botLevel === 'easy' ? 35 : state.botLevel === 'medium' ? 20 : 10;
 
-                    // Chance de rater selon le niveau pour un rendu plus humain
-                    const missChance = state.botLevel === 'hard' ? 8 : state.botLevel === 'medium' ? 18 : 32;
+                    let target;
+                    if (openTargets.length === 0) {
+                        target = CRICKET_TARGETS[secureRandomInt(CRICKET_TARGETS.length)];
+                    } else if (closedTargets.length > 0 && secureRandomInt(100) < strayChance) {
+                        // L'ordi se trompe et retape sur une cible déjà fermée
+                        target = closedTargets[secureRandomInt(closedTargets.length)];
+                    } else {
+                        target = openTargets[secureRandomInt(openTargets.length)];
+                    }
+
+                    // Probabilités équilibrées par niveau (moins de ratés en débutant, moins de doubles en club)
+                    const missChance = state.botLevel === 'hard' ? 4 : state.botLevel === 'medium' ? 7 : 8;
                     if (secureRandomInt(100) < missChance) {
                         setCricketMultiplier(1);
                         hitCricketTarget(0, 1);
                     } else {
                         const remainingMarks = Math.max(1, 3 - active.marks[target]);
                         const maxHits = target === 25 ? 2 : Math.min(3, remainingMarks);
-                        const hits = state.botLevel === 'hard'
-                            ? Math.min(maxHits, 2 + secureRandomInt(2))
-                            : state.botLevel === 'medium'
-                                ? Math.min(maxHits, 1 + secureRandomInt(2))
-                                : 1;
+                        let hits = 1;
+                        if (state.botLevel === 'easy') {
+                            // Chance du débutant : simple très fréquent, double rare (6%), triple infime (2%)
+                            const roll = secureRandomInt(100);
+                            hits = roll < 92 ? 1 : roll < 98 ? 2 : 3;
+                        } else if (state.botLevel === 'medium') {
+                            const roll = secureRandomInt(100);
+                            hits = roll < 78 ? 1 : 2;
+                        } else {
+                            const roll = secureRandomInt(100);
+                            hits = roll < 45 ? 1 : roll < 82 ? 2 : 3;
+                        }
+                        // Si la cible est déjà fermée, l'ordi peut parfois mettre un double/triple "à vide"
+                        hits = active.marks[target] >= 3 ? Math.min(target === 25 ? 2 : 3, hits) : Math.min(maxHits, hits);
                         setCricketMultiplier(target === 25 ? 1 : Math.min(3, hits));
                         hitCricketTarget(target, hits);
                     }
                 } else {
-                    const multRange = state.botLevel === 'hard' ? 3 : state.botLevel === 'medium' ? 2 : 1;
-                    const basePool = state.botLevel === 'hard' ? [20, 19, 18] : state.botLevel === 'medium' ? [20, 19, 15, 10] : [20, 10, 5, 1];
-                    setX01Multiplier(Math.min(multRange, Math.max(1, Math.ceil(Math.random() * multRange))));
-                    throwX01Dart(basePool[Math.floor(Math.random() * basePool.length)]);
+                    const basePool = state.botLevel === 'hard'
+                        ? [20, 19, 18]
+                        : state.botLevel === 'medium'
+                            ? [20, 19, 18, 16, 15, 12]
+                            : [20, 18, 15, 12, 10, 5];
+                    const base = basePool[secureRandomInt(basePool.length)];
+                    let mult = 1;
+                    if (state.botLevel === 'easy') {
+                        // Chance du débutant : double rare (6%), triple infime (1%)
+                        const roll = secureRandomInt(100);
+                        mult = roll < 93 ? 1 : roll < 99 ? 2 : 3;
+                    } else if (state.botLevel === 'medium') {
+                        const roll = secureRandomInt(100);
+                        mult = roll < 84 ? 1 : roll < 96 ? 2 : 3;
+                    } else {
+                        const roll = secureRandomInt(100);
+                        mult = roll < 52 ? 1 : roll < 78 ? 2 : 3;
+                    }
+                    setX01Multiplier(mult);
+                    throwX01Dart(base);
                 }
 
                 // Relance uniquement si c'est toujours le tour de l'ordi et pas en transition de volée
