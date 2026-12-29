@@ -187,12 +187,21 @@
                     placeholder="Prénom du joueur"
                     class="w-full h-12 px-4 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none font-bold text-white transition">
                 <!-- Niveau optionnel de l'ordi (Solo uniquement) -->
-                <div id="bot-level-row" class="hidden mt-3 flex items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2">
-                    <span class="text-xs font-bold text-cyan-300">Niveau Ordi</span>
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" id="bot-lvl-easy" onclick="setBotLevel('easy')" class="dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Débutant</button>
-                        <button type="button" id="bot-lvl-medium" onclick="setBotLevel('medium')" class="dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Club</button>
-                        <button type="button" id="bot-lvl-hard" onclick="setBotLevel('hard')" class="dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Pro</button>
+                <div id="bot-level-row" class="hidden mt-3 flex flex-col gap-2 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-cyan-300">Niveau Ordi</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="bot-lvl-easy" onclick="setBotLevel('easy')" class="dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Débutant</button>
+                            <button type="button" id="bot-lvl-medium" onclick="setBotLevel('medium')" class="dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Club</button>
+                            <button type="button" id="bot-lvl-hard" onclick="setBotLevel('hard')" class="dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Pro</button>
+                        </div>
+                    </div>
+                    <!-- Option démarrage aléatoire contre l'ordi -->
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                        <span class="text-xs font-bold text-slate-300">Démarrage aléatoire</span>
+                        <button type="button" id="toggle-bot-random-start" onclick="toggleBotRandomStart()" class="dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 transition">
+                            Désactivé
+                        </button>
                     </div>
                 </div>
                 <div id="solo-record-hint" class="mt-2.5 text-xs text-amber-200/90">Record Solo : aucun pour l'instant</div>
@@ -514,6 +523,7 @@
                 'Le mur a apprécié l’hommage.',
                 'La cible était timide sur ce coup.',
                 'Option « jardinage » activée.',
+                'Pffffffff !!!!!!',
                 'Pas de panique, c’était un tir de reconnaissance.',
                 'T NUL !!!'
             ],
@@ -525,7 +535,12 @@
             close: [
                 'Rideau, c’est bouclé !',
                 'Affaire classée, dossier fermé.',
-                'Game Shot and the match !',
+                'Yeah !!!',
+                'C'est la troisième mi-temps pour cette case',
+                'T'es dans ta bulle, mais elle vient d'éclater !',
+                'Direction la bulle… de savon, ça disparaît !',
+                'Game over sur cette ligne',
+                'Ton quart d'heure de gloire est terminé.',
                 'C’est plié comme une flèche dans le mille.'
             ],
             wheel: [
@@ -537,6 +552,7 @@
                 'Game Shot and the match !',
                 'On range les crayons, c’est gagné !',
                 'Contrat rempli, la cible peut souffler.',
+                'Victoire à la volée',
                 'Dernier mot : double, net et sans bavure.'
             ]
         };
@@ -855,6 +871,9 @@
             includePlayer4: false,
             includeBot: false,
             botLevel: 'medium',
+            botRandomStart: false,
+            lastBotStarterIdx: null,
+            botStarterStreak: 0,
             wheelRotation: 0,
             wheelSpinning: false,
             botTimerId: null,
@@ -872,9 +891,15 @@
             lastFlashedCricketTarget: null
         };
 
+        function getBotLevelLabel(level = state.botLevel) {
+            return level === 'easy' ? 'Débutant' : level === 'hard' ? 'Pro' : 'Club';
+        }
+
         function getSoloRecordKey() {
-            if (state.mode === 'cricket') return 'darts_solo_best_cricket';
-            return `darts_solo_best_${state.mode}_${state.doubleOut ? 'do' : 'so'}`;
+            const baseKey = state.mode === 'cricket'
+                ? 'darts_solo_best_cricket'
+                : `darts_solo_best_${state.mode}_${state.doubleOut ? 'do' : 'so'}`;
+            return state.includeBot ? `${baseKey}_bot_${state.botLevel}` : baseKey;
         }
 
         function readSoloRecord() {
@@ -901,11 +926,12 @@
             if (!hint) return;
             const rec = readSoloRecord();
             const modeLabel = state.mode === 'cricket' ? 'Cricket' : `${state.mode} (${state.doubleOut ? 'Double Out' : 'Straight Out'})`;
+            const scopeLabel = state.includeBot ? `${modeLabel} • Ordi ${getBotLevelLabel()}` : modeLabel;
             if (rec) {
                 const timePart = typeof rec.durationSec === 'number' ? ` en ${formatDuration(rec.durationSec)}` : '';
-                hint.textContent = `Record Solo (${modeLabel}) : ${rec.darts} fléchettes (${rec.turns} volées)${timePart}`;
+                hint.textContent = `Record (${scopeLabel}) : ${rec.darts} fléchettes (${rec.turns} volées)${timePart}`;
             } else {
-                hint.textContent = `Record Solo (${modeLabel}) : aucun pour l'instant`;
+                hint.textContent = `Record (${scopeLabel}) : aucun pour l'instant`;
             }
         }
 
@@ -1003,6 +1029,17 @@
             selectFormat('solo');
         }
 
+        function toggleBotRandomStart() {
+            playClickSound();
+            state.botRandomStart = !state.botRandomStart;
+            const btn = document.getElementById('toggle-bot-random-start');
+            if (!btn) return;
+            btn.textContent = state.botRandomStart ? 'Activé' : 'Désactivé';
+            btn.className = state.botRandomStart
+                ? 'dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 transition'
+                : 'dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 transition';
+        }
+
         function toggleOptionalPlayer(slotIdx) {
             playClickSound();
             if (slotIdx === 2) state.includePlayer3 = !state.includePlayer3;
@@ -1020,6 +1057,7 @@
                     ? 'dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
                     : 'dart-btn text-[11px] font-black px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700';
             });
+            updateSoloRecordHint();
         }
 
         function getMultiplayerSlotIndices() {
@@ -1328,11 +1366,28 @@
             if (isSolo) {
                 const soloName = (state.soloName || '').trim() || 'Fil';
                 const names = [soloName];
+                let starterIdx = 0;
                 if (state.includeBot) {
-                    const lvlLabel = state.botLevel === 'easy' ? 'Débutant' : state.botLevel === 'hard' ? 'Pro' : 'Club';
-                    names.push(`Ordi (${lvlLabel})`);
+                    names.push(`Ordi (${getBotLevelLabel()})`);
+                    if (state.botRandomStart) {
+                        // Limite les séries à 2 démarrages consécutifs max pour le même joueur
+                        if (state.botStarterStreak >= 2 && state.lastBotStarterIdx !== null) {
+                            starterIdx = state.lastBotStarterIdx === 0 ? 1 : 0;
+                        } else {
+                            starterIdx = secureRandomInt(2);
+                        }
+                        if (starterIdx === state.lastBotStarterIdx) {
+                            state.botStarterStreak += 1;
+                        } else {
+                            state.lastBotStarterIdx = starterIdx;
+                            state.botStarterStreak = 1;
+                        }
+                    }
                 }
-                initGameSession(names, 0, !state.includeBot);
+                initGameSession(names, starterIdx, !state.includeBot);
+                if (state.includeBot && state.botRandomStart) {
+                    showToast(`${names[starterIdx]} commence !`, 'info');
+                }
             } else {
                 const names = getActiveMultiplayerNames();
                 initGameSession(names, Math.min(Math.max(0, state.starterIndex), names.length - 1), false);
@@ -1564,6 +1619,7 @@
             pushUndoState();
             const player = state.players[state.activePlayerIndex];
             const isSolo = state.players.length === 1;
+            const isHumanVsBot = state.includeBot && !player.isBot;
             const remaining = player.score - value;
             const isBust = remaining < 0 || (state.doubleOut && (remaining === 1 || (remaining === 0 && !isDouble)));
 
@@ -1607,8 +1663,10 @@
                 });
                 renderX01();
                 let statsText = `Moyenne : ${(player.totalScored / player.turns).toFixed(1)} pts / volée (${player.turns} volées, ${player.dartsThrown} fléchettes)`;
-                if (isSolo && saveSoloRecordIfBetter(player.dartsThrown, player.turns)) {
-                    statsText += ' • Nouveau record Solo !';
+                if ((isSolo || isHumanVsBot) && saveSoloRecordIfBetter(player.dartsThrown, player.turns)) {
+                    statsText += isHumanVsBot
+                        ? ` • Nouveau record (Ordi ${getBotLevelLabel()}) !`
+                        : ' • Nouveau record Solo !';
                 }
                 triggerVictory(player, statsText, isSolo);
                 return;
@@ -1805,6 +1863,7 @@
             pushUndoState();
             const player = state.players[state.activePlayerIndex];
             const isSolo = state.players.length === 1;
+            const isHumanVsBot = state.includeBot && !player.isBot;
             let justClosed = false;
             let hitLabel = '0';
             let hits = 0;
@@ -1836,8 +1895,10 @@
                 player.turns += 1;
                 renderCricket();
                 let statsText = `Toutes les cibles fermées avec ${player.score} points (${player.dartsThrown} fléchettes) !`;
-                if (isSolo && saveSoloRecordIfBetter(player.dartsThrown, player.turns)) {
-                    statsText += ' • Nouveau record Solo !';
+                if ((isSolo || isHumanVsBot) && saveSoloRecordIfBetter(player.dartsThrown, player.turns)) {
+                    statsText += isHumanVsBot
+                        ? ` • Nouveau record (Ordi ${getBotLevelLabel()}) !`
+                        : ' • Nouveau record Solo !';
                 }
                 triggerVictory(player, statsText, isSolo);
                 return;
@@ -1922,7 +1983,7 @@
                     : `${target}`;
                 return `
                     <tr class="border-b border-slate-800/70 ${allClosed ? 'opacity-40 bg-slate-900/40' : ''} ${isFlashed ? 'cricket-row-flash' : ''}">
-                        <td class="p-3 font-black text-lg ${target === 25 ? 'text-red-400' : 'text-slate-200'}">${labelHTML}</td>
+                        <td class="p-3 font-black text-lg ${target === 25 ? 'text-red-500' : 'text-slate-200'}">${labelHTML}</td>
                         ${state.players.map((p, idx) => {
                             const isActive = idx === state.activePlayerIndex;
                             return `<td class="p-2.5 ${isActive ? 'bg-dartCyan/5' : ''}">${getCricketMarkSVG(p.marks[target])}</td>`;
